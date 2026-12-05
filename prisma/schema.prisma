@@ -1,0 +1,661 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  CUSTOMER
+  RIDER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum ActorType {
+  USER
+  SYSTEM
+  WEBHOOK
+}
+
+enum ProductType {
+  DRY
+  WET
+}
+
+enum ItemType {
+  PRODUCT
+  DISH
+}
+
+enum PortionSize {
+  KG_1
+  KG_2
+}
+
+enum SubOrderType {
+  COOKED
+  PANTRY
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum SubOrderStatus {
+  PENDING
+  PREPARING
+  READY
+  ASSIGNED
+  PICKED_UP
+  OUT_FOR_DELIVERY
+  DELIVERED
+  FAILED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  FLUTTERWAVE_CARD
+  FLUTTERWAVE_TRANSFER
+  FLUTTERWAVE_USSD
+  FLUTTERWAVE_BANK_ACCOUNT
+  CASH_ON_DELIVERY
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESSFUL
+  FAILED
+  REFUNDED_PARTIAL
+  REFUNDED_FULL
+}
+
+enum TagStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum AiJobStatus {
+  PENDING
+  RUNNING
+  DONE
+  FAILED
+  MANUAL
+}
+
+enum ApprovedTagKind {
+  DIETARY
+  ALLERGEN
+}
+
+enum FailureReason {
+  CUSTOMER_UNREACHABLE
+  WRONG_ADDRESS
+  REFUSED
+  OTHER
+}
+
+enum NotificationChannel {
+  SMS
+  EMAIL
+  PUSH
+  IN_APP
+}
+
+model User {
+  id             String    @id @default(uuid()) @db.Uuid
+  supabaseUid    String    @unique @db.Uuid
+  phone          String    @unique @db.VarChar(16)
+  name           String?   @db.VarChar(100)
+  email          String?   @unique @db.VarChar(255)
+  role           Role      @default(CUSTOMER)
+  marketingOptIn Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  addresses      Address[]
+  cart           Cart?
+  orders         Order[]
+  riderJobs      DeliveryJob[]
+  refunds        Refund[]
+  auditLogs      AuditLog[]
+  notifications  Notification[]
+  reviewedTags   ItemTag[]
+  foodIncidents  FoodIncident[]
+  customerClaims RefundClaim[]   @relation("ClaimCustomer")
+  decidedClaims  RefundClaim[]   @relation("ClaimDecider")
+  claimDecisions ClaimDecision[]
+  feedback       ClaimFeedback[]
+
+  @@index([role])
+}
+
+model RateLimit {
+  id           String    @id @default(uuid()) @db.Uuid
+  key          String    @unique @db.VarChar(200)
+  count        Int       @default(0)
+  windowStart  DateTime
+  blockedUntil DateTime?
+  updatedAt    DateTime  @updatedAt
+}
+
+model Address {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  label     String   @db.VarChar(50)
+  area      String   @db.VarChar(100)
+  street    String   @db.VarChar(200)
+  landmark  String?  @db.VarChar(200)
+  phone     String   @db.VarChar(16)
+  isDefault Boolean  @default(false)
+  zoneId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  zone   DeliveryZone @relation(fields: [zoneId], references: [id])
+  orders Order[]
+
+  @@index([userId])
+}
+
+model DeliveryZone {
+  id       String  @id @default(uuid()) @db.Uuid
+  name     String  @db.VarChar(100)
+  feeKobo  Int
+  isActive Boolean @default(true)
+
+  addresses Address[]
+  windows   DeliveryWindow[]
+}
+
+model DeliveryWindow {
+  id        String   @id @default(uuid()) @db.Uuid
+  zoneId    String   @db.Uuid
+  label     String   @db.VarChar(50)
+  startTime DateTime @db.Time
+  endTime   DateTime @db.Time
+  isActive  Boolean  @default(true)
+
+  zone       DeliveryZone             @relation(fields: [zoneId], references: [id])
+  capacities DeliveryWindowCapacity[]
+  subOrders  SubOrder[]
+
+  @@index([zoneId])
+}
+
+model DeliveryWindowCapacity {
+  id       String   @id @default(uuid()) @db.Uuid
+  windowId String   @db.Uuid
+  date     DateTime @db.Date
+  capacity Int
+  reserved Int      @default(0)
+
+  window DeliveryWindow @relation(fields: [windowId], references: [id])
+
+  @@unique([windowId, date])
+}
+
+model Category {
+  id          String      @id @default(uuid()) @db.Uuid
+  name        String      @unique @db.VarChar(100)
+  productType ProductType
+
+  products Product[]
+}
+
+model Dish {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String   @db.VarChar(150)
+  description  String   @db.VarChar(1000)
+  ingredients  String   @db.Text
+  price1KgKobo Int
+  price2KgKobo Int
+  isPublished  Boolean  @default(false)
+  isSoldOut    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tags       ItemTag[]
+  cartItems  CartItem[]
+  orderItems SubOrderItem[]
+
+  @@index([isPublished, isSoldOut])
+}
+
+model Product {
+  id                String      @id @default(uuid()) @db.Uuid
+  name              String      @db.VarChar(150)
+  brand             String      @db.VarChar(100)
+  origin            String      @db.VarChar(100)
+  isImported        Boolean     @default(false)
+  productType       ProductType
+  categoryId        String      @db.Uuid
+  sizeLabel         String      @db.VarChar(50)
+  priceKobo         Int
+  imageUrl          String      @db.VarChar(500)
+  altText           String      @db.VarChar(300)
+  sourcingNote      String?     @db.VarChar(300)
+  shelfLifeNote     String?     @db.VarChar(300)
+  stockQuantity     Int         @default(0)
+  lowStockThreshold Int         @default(5)
+  isPublished       Boolean     @default(false)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  category   Category       @relation(fields: [categoryId], references: [id])
+  tags       ItemTag[]
+  cartItems  CartItem[]
+  orderItems SubOrderItem[]
+
+  @@index([productType, isPublished])
+  @@index([categoryId])
+}
+
+model ApprovedTag {
+  id       String          @id @default(uuid()) @db.Uuid
+  name     String          @unique @db.VarChar(50)
+  kind     ApprovedTagKind
+  isActive Boolean         @default(true)
+
+  itemTags ItemTag[]
+}
+
+model ItemTag {
+  id             String    @id @default(uuid()) @db.Uuid
+  dishId         String?   @db.Uuid
+  productId      String?   @db.Uuid
+  approvedTagId  String?   @db.Uuid
+  suggestedName  String    @db.VarChar(50)
+  confidence     Float
+  status         TagStatus @default(PENDING_REVIEW)
+  reasoningShort String?   @db.VarChar(200)
+  reviewedById   String?   @db.Uuid
+  reviewedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  dish        Dish?        @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  product     Product?     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  approvedTag ApprovedTag? @relation(fields: [approvedTagId], references: [id])
+  reviewedBy  User?        @relation(fields: [reviewedById], references: [id])
+
+  @@index([status])
+  @@index([dishId])
+  @@index([productId])
+}
+
+model AiJob {
+  id        String      @id @default(uuid()) @db.Uuid
+  itemType  ItemType
+  itemId    String      @db.Uuid
+  status    AiJobStatus @default(PENDING)
+  attempts  Int         @default(0)
+  lastError String?     @db.VarChar(500)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([status, createdAt])
+  @@index([itemType, itemId])
+}
+
+model Cart {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  expiresAt DateTime
+  updatedAt DateTime @updatedAt
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+}
+
+model CartItem {
+  id          String       @id @default(uuid()) @db.Uuid
+  cartId      String       @db.Uuid
+  dishId      String?      @db.Uuid
+  productId   String?      @db.Uuid
+  portionSize PortionSize?
+  quantity    Int          @default(1)
+  note        String?      @db.VarChar(200)
+
+  cart    Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  dish    Dish?    @relation(fields: [dishId], references: [id])
+  product Product? @relation(fields: [productId], references: [id])
+
+  @@index([cartId])
+}
+
+model Order {
+  id                  String      @id @default(uuid()) @db.Uuid
+  orderNumber         String      @unique @db.VarChar(20)
+  userId              String      @db.Uuid
+  addressId           String      @db.Uuid
+  status              OrderStatus @default(PENDING_PAYMENT)
+  subtotalKobo        Int
+  deliveryFeeKobo     Int
+  totalKobo           Int
+  holdExpiresAt       DateTime?
+  requiresFraudReview Boolean     @default(false)
+  fraudClearedAt      DateTime?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  user      User       @relation(fields: [userId], references: [id])
+  address   Address    @relation(fields: [addressId], references: [id])
+  subOrders SubOrder[]
+  payment   Payment?
+
+  @@index([userId, createdAt])
+  @@index([status, holdExpiresAt])
+}
+
+model SubOrder {
+  id            String         @id @default(uuid()) @db.Uuid
+  orderId       String         @db.Uuid
+  type          SubOrderType
+  status        SubOrderStatus @default(PENDING)
+  windowId      String         @db.Uuid
+  scheduledDate DateTime       @db.Date
+  subtotalKobo  Int
+  notes         String?        @db.VarChar(200)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  order       Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  window      DeliveryWindow @relation(fields: [windowId], references: [id])
+  items       SubOrderItem[]
+  deliveryJob DeliveryJob?
+  refunds     Refund[]
+  incidents   FoodIncident[]
+  claims      RefundClaim[]
+
+  @@index([status, scheduledDate])
+  @@index([windowId, scheduledDate])
+}
+
+model SubOrderItem {
+  id            String       @id @default(uuid()) @db.Uuid
+  subOrderId    String       @db.Uuid
+  dishId        String?      @db.Uuid
+  productId     String?      @db.Uuid
+  portionSize   PortionSize?
+  quantity      Int
+  unitPriceKobo Int
+  lineTotalKobo Int
+
+  subOrder SubOrder @relation(fields: [subOrderId], references: [id], onDelete: Cascade)
+  dish     Dish?    @relation(fields: [dishId], references: [id])
+  product  Product? @relation(fields: [productId], references: [id])
+
+  @@index([subOrderId])
+}
+
+model Payment {
+  id               String        @id @default(uuid()) @db.Uuid
+  orderId          String        @unique @db.Uuid
+  method           PaymentMethod
+  status           PaymentStatus @default(PENDING)
+  amountKobo       Int
+  flutterwaveTxRef String?       @unique @db.VarChar(100)
+  flutterwaveTxId  String?       @unique @db.VarChar(100)
+  verifiedAt       DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  order   Order    @relation(fields: [orderId], references: [id])
+  refunds Refund[]
+
+  @@index([status])
+}
+
+model Refund {
+  id                  String   @id @default(uuid()) @db.Uuid
+  paymentId           String   @db.Uuid
+  subOrderId          String?  @db.Uuid
+  amountKobo          Int
+  reason              String   @db.VarChar(300)
+  issuedById          String   @db.Uuid
+  flutterwaveRefundId String?  @db.VarChar(100)
+  createdAt           DateTime @default(now())
+
+  payment  Payment   @relation(fields: [paymentId], references: [id])
+  subOrder SubOrder? @relation(fields: [subOrderId], references: [id])
+  issuedBy User      @relation(fields: [issuedById], references: [id])
+
+  @@index([paymentId])
+}
+
+model WebhookEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  provider    String    @db.VarChar(50)
+  eventId     String    @unique @db.VarChar(150)
+  payload     Json
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model DeliveryJob {
+  id                 String         @id @default(uuid()) @db.Uuid
+  subOrderId         String         @unique @db.Uuid
+  riderId            String?        @db.Uuid
+  assignedAt         DateTime?
+  pickedUpAt         DateTime?
+  outForDeliveryAt   DateTime?
+  deliveredAt        DateTime?
+  failedAt           DateTime?
+  failureReason      FailureReason?
+  failureNote        String?        @db.VarChar(300)
+  proofPhotoUrl      String?        @db.VarChar(500)
+  proofRecipientName String?        @db.VarChar(100)
+  cashCollectedKobo  Int?
+  dispatchFlaggedAt  DateTime?
+  lateFlaggedAt      DateTime?
+  createdAt          DateTime       @default(now())
+
+  subOrder SubOrder @relation(fields: [subOrderId], references: [id], onDelete: Cascade)
+  rider    User?    @relation(fields: [riderId], references: [id])
+
+  @@index([riderId])
+}
+
+model FoodIncident {
+  id           String   @id @default(uuid()) @db.Uuid
+  reportedById String   @db.Uuid
+  occurredAt   DateTime
+  description  String   @db.Text
+  actionTaken  String   @db.Text
+  createdAt    DateTime @default(now())
+
+  reportedBy User       @relation(fields: [reportedById], references: [id])
+  subOrders  SubOrder[]
+}
+
+model Notification {
+  id             String              @id @default(uuid()) @db.Uuid
+  userId         String              @db.Uuid
+  channel        NotificationChannel
+  template       String              @db.VarChar(100)
+  payload        Json
+  idempotencyKey String              @unique @db.VarChar(150)
+  sentAt         DateTime?
+  failedCount    Int                 @default(0)
+  createdAt      DateTime            @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model AuditLog {
+  id         String    @id @default(uuid()) @db.Uuid
+  actorType  ActorType
+  actorId    String?   @db.Uuid
+  action     String    @db.VarChar(100)
+  targetType String    @db.VarChar(50)
+  targetId   String    @db.VarChar(100)
+  beforeJson Json?
+  afterJson  Json?
+  createdAt  DateTime  @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId])
+}
+
+enum RefundReason {
+  WRONG_ITEM
+  MISSING_ITEM
+  SPOILED_OR_OFF
+  DAMAGED_PACK
+  WRONG_PORTION
+  LATE_DELIVERY
+  NOT_RECEIVED
+  OTHER
+}
+
+enum ClaimStatus {
+  SUBMITTED
+  ASSESSED
+  IN_REVIEW
+  MORE_EVIDENCE_REQUESTED
+  APPROVED
+  PARTIALLY_APPROVED
+  REJECTED
+  CLOSED
+}
+
+enum LikelihoodBand {
+  LIKELY
+  POSSIBLE
+  UNLIKELY
+  INSUFFICIENT_EVIDENCE
+}
+
+enum ReviewPriority {
+  HIGH
+  NORMAL
+}
+
+enum AdminDecision {
+  APPROVE_FULL
+  APPROVE_PARTIAL
+  REJECT
+  REQUEST_MORE_EVIDENCE
+}
+
+enum FeedbackVerdict {
+  AGREE
+  DISAGREE
+}
+
+enum EvidenceKind {
+  TEXT_POINT
+  PHOTO
+}
+
+model RefundPolicyRule {
+  id               String   @id @default(uuid()) @db.Uuid
+  reason           RefundReason
+  claimWindowHours Int
+  maxAmountKobo    Int?
+  conditions       Json
+  isActive         Boolean  @default(true)
+  updatedAt        DateTime @updatedAt
+
+  assessments ClaimAssessment[]
+}
+
+model RefundClaim {
+  id                  String         @id @default(uuid()) @db.Uuid
+  subOrderId          String         @db.Uuid
+  customerId          String         @db.Uuid
+  reason              RefundReason
+  requestedAmountKobo Int
+  status              ClaimStatus    @default(SUBMITTED)
+  priority            ReviewPriority @default(NORMAL)
+  submittedAt         DateTime       @default(now())
+  decidedAt           DateTime?
+  decidedById         String?        @db.Uuid
+
+  subOrder    SubOrder          @relation(fields: [subOrderId], references: [id])
+  customer    User              @relation("ClaimCustomer", fields: [customerId], references: [id])
+  decidedBy   User?             @relation("ClaimDecider", fields: [decidedById], references: [id])
+  evidence    ClaimEvidence[]
+  assessments ClaimAssessment[]
+  decisions   ClaimDecision[]
+
+  @@index([subOrderId, status])
+  @@index([status, priority, submittedAt])
+}
+
+model ClaimEvidence {
+  id             String       @id @default(uuid()) @db.Uuid
+  claimId        String       @db.Uuid
+  kind           EvidenceKind
+  text           String?      @db.VarChar(100)
+  photoPath      String?      @db.VarChar(500)
+  sha256         String?      @db.VarChar(64)
+  perceptualHash String?      @db.VarChar(64)
+  createdAt      DateTime     @default(now())
+
+  claim RefundClaim @relation(fields: [claimId], references: [id], onDelete: Cascade)
+
+  @@index([claimId])
+  @@index([perceptualHash])
+}
+
+model ClaimAssessment {
+  id              String          @id @default(uuid()) @db.Uuid
+  claimId         String          @db.Uuid
+  modelVersion    String          @db.VarChar(100)
+  band            LikelihoodBand?
+  score           Int?
+  evidenceFor     Json
+  evidenceMissing Json
+  flags           Json
+  policyRuleId    String?         @db.Uuid
+  rationale       String?         @db.VarChar(300)
+  status          AiJobStatus     @default(PENDING)
+  createdAt       DateTime        @default(now())
+
+  claim    RefundClaim       @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  policyRule RefundPolicyRule? @relation(fields: [policyRuleId], references: [id])
+  feedback ClaimFeedback[]
+
+  @@index([claimId, createdAt])
+}
+
+model ClaimFeedback {
+  id           String          @id @default(uuid()) @db.Uuid
+  assessmentId String          @db.Uuid
+  adminId      String          @db.Uuid
+  verdict      FeedbackVerdict
+  reason       String?         @db.VarChar(300)
+  createdAt    DateTime        @default(now())
+
+  assessment ClaimAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  admin      User            @relation(fields: [adminId], references: [id])
+}
+
+model ClaimDecision {
+  id         String        @id @default(uuid()) @db.Uuid
+  claimId    String        @db.Uuid
+  adminId    String        @db.Uuid
+  decision   AdminDecision
+  amountKobo Int?
+  reason     String        @db.VarChar(500)
+  refundId   String?       @unique @db.Uuid
+  createdAt  DateTime      @default(now())
+
+  claim RefundClaim @relation(fields: [claimId], references: [id])
+  admin User        @relation(fields: [adminId], references: [id])
+}
