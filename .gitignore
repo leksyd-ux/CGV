@@ -1,0 +1,14 @@
+# OS
+.DS_Store
+
+# Dependencies and build output (GIT-11)
+/node_modules
+/.next/
+/out/
+/coverage
+/playwright-report
+/test-results
+
+# Environment files (GIT-03, R37)
+.env*
+!.env.example
