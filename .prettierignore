@@ -1,0 +1,13 @@
+.next
+node_modules
+coverage
+playwright-report
+test-results
+tsconfig.tsbuildinfo
+docs
+AGENTS.md
+package-lock.json
+design-tokens.css
+design-tokens.json
+src/config/design-tokens.css
+src/config/design-tokens.json

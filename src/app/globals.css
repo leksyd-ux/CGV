@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-family-display:
+    var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-family-body:
+    var(--font-nunito-sans), "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--colour-roles-background);
+    color: var(--colour-roles-text);
+    font-family: var(--font-family-body);
+  }
+}

@@ -8,6 +8,7 @@
 /coverage
 /playwright-report
 /test-results
+tsconfig.tsbuildinfo
 
 # Environment files (GIT-03, R37)
 .env*

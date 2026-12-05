@@ -1,0 +1,888 @@
+{
+  "$description": "Design tokens for the Household Food and Pantry Web App. Version 1.1, draft for owner approval (PLACEHOLDER(brand-approval)). Source: design-tokens.css. Brand: beige surfaces, yellow accent. Type: Fraunces (headings), Nunito Sans (body).",
+  "version": "1.1",
+  "color": {
+    "primitive": {
+      "yellow-50": {
+        "$type": "color",
+        "$value": "#fffbea"
+      },
+      "yellow-100": {
+        "$type": "color",
+        "$value": "#fff3c4"
+      },
+      "yellow-200": {
+        "$type": "color",
+        "$value": "#ffe88a"
+      },
+      "yellow-300": {
+        "$type": "color",
+        "$value": "#ffdb58"
+      },
+      "yellow-400": {
+        "$type": "color",
+        "$value": "#f5c518"
+      },
+      "yellow-500": {
+        "$type": "color",
+        "$value": "#e0ae00"
+      },
+      "yellow-600": {
+        "$type": "color",
+        "$value": "#b88a00"
+      },
+      "yellow-700": {
+        "$type": "color",
+        "$value": "#8c6900"
+      },
+      "yellow-800": {
+        "$type": "color",
+        "$value": "#5e4700"
+      },
+      "yellow-900": {
+        "$type": "color",
+        "$value": "#332600"
+      },
+      "beige-50": {
+        "$type": "color",
+        "$value": "#fbf8f1"
+      },
+      "beige-100": {
+        "$type": "color",
+        "$value": "#f5efe3"
+      },
+      "beige-200": {
+        "$type": "color",
+        "$value": "#ede3cf"
+      },
+      "beige-300": {
+        "$type": "color",
+        "$value": "#e0d1b3"
+      },
+      "beige-400": {
+        "$type": "color",
+        "$value": "#cdb894"
+      },
+      "beige-500": {
+        "$type": "color",
+        "$value": "#b89f76"
+      },
+      "beige-600": {
+        "$type": "color",
+        "$value": "#967e58"
+      },
+      "beige-700": {
+        "$type": "color",
+        "$value": "#735d40"
+      },
+      "beige-800": {
+        "$type": "color",
+        "$value": "#52422d"
+      },
+      "beige-900": {
+        "$type": "color",
+        "$value": "#33281b"
+      },
+      "ink-50": {
+        "$type": "color",
+        "$value": "#f8f5ef"
+      },
+      "ink-100": {
+        "$type": "color",
+        "$value": "#ede8df"
+      },
+      "ink-200": {
+        "$type": "color",
+        "$value": "#d9d2c5"
+      },
+      "ink-300": {
+        "$type": "color",
+        "$value": "#b5aa98"
+      },
+      "ink-400": {
+        "$type": "color",
+        "$value": "#8a7e6c"
+      },
+      "ink-500": {
+        "$type": "color",
+        "$value": "#7a6e5e"
+      },
+      "ink-600": {
+        "$type": "color",
+        "$value": "#5a4f41"
+      },
+      "ink-700": {
+        "$type": "color",
+        "$value": "#4a4033"
+      },
+      "ink-800": {
+        "$type": "color",
+        "$value": "#2e261b"
+      },
+      "ink-900": {
+        "$type": "color",
+        "$value": "#1f1a12"
+      },
+      "error-50": {
+        "$type": "color",
+        "$value": "#fcefee"
+      },
+      "error-100": {
+        "$type": "color",
+        "$value": "#f9dedc"
+      },
+      "error-600": {
+        "$type": "color",
+        "$value": "#b3261e"
+      },
+      "error-700": {
+        "$type": "color",
+        "$value": "#8c1d18"
+      },
+      "error-900": {
+        "$type": "color",
+        "$value": "#410e0b"
+      },
+      "success-100": {
+        "$type": "color",
+        "$value": "#ddf0e2"
+      },
+      "success-700": {
+        "$type": "color",
+        "$value": "#2e6b3f"
+      },
+      "white": {
+        "$type": "color",
+        "$value": "#ffffff"
+      }
+    },
+    "roles": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.primitive.yellow-400}"
+      },
+      "on-primary": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-900}"
+      },
+      "primary-container": {
+        "$type": "color",
+        "$value": "{color.primitive.yellow-100}"
+      },
+      "on-primary-container": {
+        "$type": "color",
+        "$value": "{color.primitive.yellow-900}"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.primitive.beige-700}"
+      },
+      "on-secondary": {
+        "$type": "color",
+        "$value": "{color.primitive.beige-50}"
+      },
+      "secondary-container": {
+        "$type": "color",
+        "$value": "{color.primitive.beige-200}"
+      },
+      "on-secondary-container": {
+        "$type": "color",
+        "$value": "{color.primitive.beige-900}"
+      },
+      "tertiary": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-700}"
+      },
+      "on-tertiary": {
+        "$type": "color",
+        "$value": "{color.primitive.beige-50}"
+      },
+      "tertiary-container": {
+        "$type": "color",
+        "$value": "{color.primitive.beige-100}"
+      },
+      "on-tertiary-container": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-900}"
+      },
+      "background": {
+        "$type": "color",
+        "$value": "{color.primitive.beige-50}"
+      },
+      "on-background": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-900}"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.primitive.beige-100}"
+      },
+      "on-surface": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-900}"
+      },
+      "surface-variant": {
+        "$type": "color",
+        "$value": "{color.primitive.beige-200}"
+      },
+      "on-surface-variant": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-600}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-900}"
+      },
+      "text-muted": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-600}"
+      },
+      "outline": {
+        "$type": "color",
+        "$value": "{color.primitive.beige-500}"
+      },
+      "outline-variant": {
+        "$type": "color",
+        "$value": "{color.primitive.beige-300}"
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-900}"
+      },
+      "error": {
+        "$type": "color",
+        "$value": "{color.primitive.error-600}"
+      },
+      "on-error": {
+        "$type": "color",
+        "$value": "{color.primitive.white}"
+      },
+      "error-container": {
+        "$type": "color",
+        "$value": "{color.primitive.error-100}"
+      },
+      "on-error-container": {
+        "$type": "color",
+        "$value": "{color.primitive.error-900}"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "{color.primitive.success-700}"
+      },
+      "on-success": {
+        "$type": "color",
+        "$value": "{color.primitive.white}"
+      },
+      "success-container": {
+        "$type": "color",
+        "$value": "{color.primitive.success-100}"
+      },
+      "disabled-fill": {
+        "$type": "color",
+        "$value": "{color.primitive.beige-200}"
+      },
+      "disabled-text": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-400}"
+      }
+    }
+  },
+  "spacing": {
+    "no-spacing": {
+      "$type": "dimension",
+      "$value": "0px"
+    },
+    "extra-small-spacing": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "small-spacing": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "medium-spacing": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "base-spacing": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "large-spacing": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "extra-large-spacing": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "very-large-spacing": {
+      "$type": "dimension",
+      "$value": "32px"
+    }
+  },
+  "radius": {
+    "none": {
+      "$type": "dimension",
+      "$value": "0px"
+    },
+    "small": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "medium": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "large": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "full": {
+      "$type": "dimension",
+      "$value": "9999px"
+    }
+  },
+  "elevation": {
+    "level-1": {
+      "$type": "shadow",
+      "$value": "0 1px 2px rgb(51 40 27 / 0.08)"
+    },
+    "level-2": {
+      "$type": "shadow",
+      "$value": "0 4px 12px rgb(51 40 27 / 0.12)"
+    }
+  },
+  "font": {
+    "family": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": "\"Fraunces\", Georgia, \"Times New Roman\", serif"
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": "\"Nunito Sans\", \"Helvetica Neue\", Arial, sans-serif"
+      }
+    }
+  },
+  "typography": {
+    "display-large": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "64px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.display}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "-0.02em"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "72px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "display-medium": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.display}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "-0.02em"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "56px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "display-small": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.display}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "-0.02em"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "headline-large": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.display}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "-0.015em"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "headline-medium": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.display}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "-0.01em"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "36px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "headline-small": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.display}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "-0.01em"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "title-large": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "22px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.display}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "30px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "title-medium": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "17px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.body}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 700
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "title-small": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "15px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.body}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 700
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "22px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "body-large": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "17px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.body}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "body-medium": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "15px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.body}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "body-small": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "13px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.body}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "label-large": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "15px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.body}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 700
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "0.01em"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "22px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "label-medium": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "13px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.body}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 700
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "0.02em"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      }
+    },
+    "label-small": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.body}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 700
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "0.04em"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "uppercase"
+      }
+    },
+    "price-large": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "22px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.body}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 700
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      },
+      "fontvariantnumeric": {
+        "$type": "string",
+        "$value": "tabular-nums"
+      }
+    },
+    "price-small": {
+      "fontsize": {
+        "$type": "dimension",
+        "$value": "15px"
+      },
+      "fontfamily": {
+        "$type": "fontFamily",
+        "$value": "{font.family.body}"
+      },
+      "fontweight": {
+        "$type": "fontWeight",
+        "$value": 700
+      },
+      "fontstyle": {
+        "$type": "string",
+        "$value": "normal"
+      },
+      "letterspacing": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "lineheight": {
+        "$type": "dimension",
+        "$value": "22px"
+      },
+      "texttransform": {
+        "$type": "string",
+        "$value": "none"
+      },
+      "fontvariantnumeric": {
+        "$type": "string",
+        "$value": "tabular-nums"
+      }
+    }
+  }
+}

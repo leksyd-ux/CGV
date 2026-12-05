@@ -1,0 +1,322 @@
+/* ==========================================================================
+   DESIGN TOKENS: Household Food and Pantry Web App
+   Version 1.1 (draft for owner approval)
+   Owner rule file: agents/rules/design-system-rule.md (DS-02, DS-03)
+
+   Brand direction: beige surfaces, yellow as the main accent.
+   Typography: Fraunces (headings) + Nunito Sans (body), warm restaurant feel.
+
+   Source: derived from beige and yellow references on Figma colour pages
+   (beige, buff) and a Solar Yellow reference, not copied from one Dribbble
+   shot. Owner approval is pending: PLACEHOLDER(brand-approval).
+
+   Rules for using this file:
+   - Components use COLOUR ROLES (section 2). Never use primitives directly
+     in components.
+   - Never use a yellow value as text on a beige background. Contrast is too low.
+   - Muted text uses ink-600, never ink-500 or lighter, to keep 4.5:1 on beige.
+   - Focus rings use the focus role (ink-900), not yellow.
+   ========================================================================== */
+
+:root {
+  /* ========================================================================
+     1. PRIMITIVES (foundations)
+     Do not apply primitives directly in UI components. Use roles (section 2).
+     ======================================================================== */
+
+  /* Yellow: main accent */
+  --primitive-yellow-50:  #fffbea;
+  --primitive-yellow-100: #fff3c4;
+  --primitive-yellow-200: #ffe88a;
+  --primitive-yellow-300: #ffdb58;
+  --primitive-yellow-400: #f5c518;
+  --primitive-yellow-500: #e0ae00;
+  --primitive-yellow-600: #b88a00;
+  --primitive-yellow-700: #8c6900;
+  --primitive-yellow-800: #5e4700;
+  --primitive-yellow-900: #332600;
+
+  /* Beige: surfaces and secondary */
+  --primitive-beige-50:  #fbf8f1;
+  --primitive-beige-100: #f5efe3;
+  --primitive-beige-200: #ede3cf;
+  --primitive-beige-300: #e0d1b3;
+  --primitive-beige-400: #cdb894;
+  --primitive-beige-500: #b89f76;
+  --primitive-beige-600: #967e58;
+  --primitive-beige-700: #735d40;
+  --primitive-beige-800: #52422d;
+  --primitive-beige-900: #33281b;
+
+  /* Ink: text and tertiary (warm dark neutrals, not pure black) */
+  --primitive-ink-50:  #f8f5ef;
+  --primitive-ink-100: #ede8df;
+  --primitive-ink-200: #d9d2c5;
+  --primitive-ink-300: #b5aa98;
+  --primitive-ink-400: #8a7e6c;
+  --primitive-ink-500: #7a6e5e;
+  --primitive-ink-600: #5a4f41;
+  --primitive-ink-700: #4a4033;
+  --primitive-ink-800: #2e261b;
+  --primitive-ink-900: #1f1a12;
+
+  /* Error */
+  --primitive-error-50:  #fcefee;
+  --primitive-error-100: #f9dedc;
+  --primitive-error-600: #b3261e;
+  --primitive-error-700: #8c1d18;
+  --primitive-error-900: #410e0b;
+
+  /* Success */
+  --primitive-success-100: #ddf0e2;
+  --primitive-success-700: #2e6b3f;
+
+  /* White (on-colour for dark fills only) */
+  --primitive-white: #ffffff;
+
+  /* ========================================================================
+     2. COLOUR ROLES (use these in components)
+     Each "on-" role is the text or icon colour placed on its matching fill.
+     Contrast targets: text 4.5:1 minimum (WCAG 2.1 AA, PRD 7.4).
+     ======================================================================== */
+
+  /* Primary: yellow buttons, key actions. Text on primary is ink-900 (~10.6:1). */
+  --colour-roles-primary:                 var(--primitive-yellow-400);
+  --colour-roles-on-primary:              var(--primitive-ink-900);
+  --colour-roles-primary-container:       var(--primitive-yellow-100);
+  --colour-roles-on-primary-container:    var(--primitive-yellow-900);
+
+  /* Secondary: beige-brown for secondary actions. */
+  --colour-roles-secondary:               var(--primitive-beige-700);
+  --colour-roles-on-secondary:            var(--primitive-beige-50);
+  --colour-roles-secondary-container:     var(--primitive-beige-200);
+  --colour-roles-on-secondary-container:  var(--primitive-beige-900);
+
+  /* Tertiary: dark warm neutral for emphasis and badges. */
+  --colour-roles-tertiary:                var(--primitive-ink-700);
+  --colour-roles-on-tertiary:             var(--primitive-beige-50);
+  --colour-roles-tertiary-container:      var(--primitive-beige-100);
+  --colour-roles-on-tertiary-container:   var(--primitive-ink-900);
+
+  /* Surfaces */
+  --colour-roles-background:              var(--primitive-beige-50);
+  --colour-roles-on-background:           var(--primitive-ink-900);
+  --colour-roles-surface:                 var(--primitive-beige-100);
+  --colour-roles-on-surface:              var(--primitive-ink-900);
+  --colour-roles-surface-variant:         var(--primitive-beige-200);
+  --colour-roles-on-surface-variant:      var(--primitive-ink-600);
+
+  /* Text */
+  --colour-roles-text:                    var(--primitive-ink-900);
+  --colour-roles-text-muted:              var(--primitive-ink-600);
+
+  /* Lines and borders. Decorative only, not for text. */
+  --colour-roles-outline:                 var(--primitive-beige-500);
+  --colour-roles-outline-variant:         var(--primitive-beige-300);
+
+  /* Focus: 2px ring. Ink, not yellow, so it stays visible on beige (3:1+). */
+  --colour-roles-focus:                   var(--primitive-ink-900);
+
+  /* Error */
+  --colour-roles-error:                   var(--primitive-error-600);
+  --colour-roles-on-error:                var(--primitive-white);
+  --colour-roles-error-container:         var(--primitive-error-100);
+  --colour-roles-on-error-container:      var(--primitive-error-900);
+
+  /* Success */
+  --colour-roles-success:                 var(--primitive-success-700);
+  --colour-roles-on-success:              var(--primitive-white);
+  --colour-roles-success-container:       var(--primitive-success-100);
+
+  /* Disabled (controls only, not for text that must be read) */
+  --colour-roles-disabled-fill:           var(--primitive-beige-200);
+  --colour-roles-disabled-text:           var(--primitive-ink-400);
+
+  /* ========================================================================
+     3. SPACING (4px base)
+     ======================================================================== */
+  --spacing-no-spacing:          0;
+  --spacing-extra-small-spacing: 4px;
+  --spacing-small-spacing:       8px;
+  --spacing-medium-spacing:      12px;
+  --spacing-base-spacing:        16px;
+  --spacing-large-spacing:       20px;
+  --spacing-extra-large-spacing: 24px;
+  --spacing-very-large-spacing:  32px;
+
+  /* ========================================================================
+     4. RADIUS
+     ======================================================================== */
+  --radius-none:   0;
+  --radius-small:  8px;
+  --radius-medium: 12px;
+  --radius-large:  20px;
+  --radius-full:   9999px;
+
+  /* ========================================================================
+     5. ELEVATION (soft, warm shadows)
+     ======================================================================== */
+  --elevation-level-1: 0 1px 2px rgb(51 40 27 / 0.08);
+  --elevation-level-2: 0 4px 12px rgb(51 40 27 / 0.12);
+
+  /* ========================================================================
+     6. TYPOGRAPHY
+     Display (headings): Fraunces, a soft, warm serif with a restaurant feel.
+     Body (text, labels, prices): Nunito Sans, open shapes, easy on phones.
+     Both are free Google fonts under the SIL Open Font Licence.
+     Load both with next/font/google (DS-25). Keep the fallback stacks.
+     Letter spacing is in em so it scales with size.
+     ======================================================================== */
+  --font-family-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-family-body:    "Nunito Sans", "Helvetica Neue", Arial, sans-serif;
+
+  /* Display (Fraunces) */
+  --typography-display-large-fontsize: 64px;
+  --typography-display-large-fontfamily: var(--font-family-display);
+  --typography-display-large-fontweight: 500;
+  --typography-display-large-fontstyle: normal;
+  --typography-display-large-letterspacing: -0.02em;
+  --typography-display-large-lineheight: 72px;
+  --typography-display-large-texttransform: none;
+
+  --typography-display-medium-fontsize: 48px;
+  --typography-display-medium-fontfamily: var(--font-family-display);
+  --typography-display-medium-fontweight: 500;
+  --typography-display-medium-fontstyle: normal;
+  --typography-display-medium-letterspacing: -0.02em;
+  --typography-display-medium-lineheight: 56px;
+  --typography-display-medium-texttransform: none;
+
+  --typography-display-small-fontsize: 40px;
+  --typography-display-small-fontfamily: var(--font-family-display);
+  --typography-display-small-fontweight: 500;
+  --typography-display-small-fontstyle: normal;
+  --typography-display-small-letterspacing: -0.02em;
+  --typography-display-small-lineheight: 48px;
+  --typography-display-small-texttransform: none;
+
+  /* Headline (Fraunces) */
+  --typography-headline-large-fontsize: 32px;
+  --typography-headline-large-fontfamily: var(--font-family-display);
+  --typography-headline-large-fontweight: 500;
+  --typography-headline-large-fontstyle: normal;
+  --typography-headline-large-letterspacing: -0.015em;
+  --typography-headline-large-lineheight: 40px;
+  --typography-headline-large-texttransform: none;
+
+  --typography-headline-medium-fontsize: 28px;
+  --typography-headline-medium-fontfamily: var(--font-family-display);
+  --typography-headline-medium-fontweight: 500;
+  --typography-headline-medium-fontstyle: normal;
+  --typography-headline-medium-letterspacing: -0.01em;
+  --typography-headline-medium-lineheight: 36px;
+  --typography-headline-medium-texttransform: none;
+
+  --typography-headline-small-fontsize: 24px;
+  --typography-headline-small-fontfamily: var(--font-family-display);
+  --typography-headline-small-fontweight: 500;
+  --typography-headline-small-fontstyle: normal;
+  --typography-headline-small-letterspacing: -0.01em;
+  --typography-headline-small-lineheight: 32px;
+  --typography-headline-small-texttransform: none;
+
+  /* Title (dish names, card titles) */
+  --typography-title-large-fontsize: 22px;
+  --typography-title-large-fontfamily: var(--font-family-display);
+  --typography-title-large-fontweight: 500;
+  --typography-title-large-fontstyle: normal;
+  --typography-title-large-letterspacing: 0;
+  --typography-title-large-lineheight: 30px;
+  --typography-title-large-texttransform: none;
+
+  --typography-title-medium-fontsize: 17px;
+  --typography-title-medium-fontfamily: var(--font-family-body);
+  --typography-title-medium-fontweight: 700;
+  --typography-title-medium-fontstyle: normal;
+  --typography-title-medium-letterspacing: 0;
+  --typography-title-medium-lineheight: 24px;
+  --typography-title-medium-texttransform: none;
+
+  --typography-title-small-fontsize: 15px;
+  --typography-title-small-fontfamily: var(--font-family-body);
+  --typography-title-small-fontweight: 700;
+  --typography-title-small-fontstyle: normal;
+  --typography-title-small-letterspacing: 0;
+  --typography-title-small-lineheight: 22px;
+  --typography-title-small-texttransform: none;
+
+  /* Body (Nunito Sans). Minimum 15px on mobile ordering flows (DS-28). */
+  --typography-body-large-fontsize: 17px;
+  --typography-body-large-fontfamily: var(--font-family-body);
+  --typography-body-large-fontweight: 400;
+  --typography-body-large-fontstyle: normal;
+  --typography-body-large-letterspacing: 0;
+  --typography-body-large-lineheight: 26px;
+  --typography-body-large-texttransform: none;
+
+  --typography-body-medium-fontsize: 15px;
+  --typography-body-medium-fontfamily: var(--font-family-body);
+  --typography-body-medium-fontweight: 400;
+  --typography-body-medium-fontstyle: normal;
+  --typography-body-medium-letterspacing: 0;
+  --typography-body-medium-lineheight: 24px;
+  --typography-body-medium-texttransform: none;
+
+  --typography-body-small-fontsize: 13px;
+  --typography-body-small-fontfamily: var(--font-family-body);
+  --typography-body-small-fontweight: 400;
+  --typography-body-small-fontstyle: normal;
+  --typography-body-small-letterspacing: 0;
+  --typography-body-small-lineheight: 20px;
+  --typography-body-small-texttransform: none;
+
+  /* Label (buttons, tags, field labels) */
+  --typography-label-large-fontsize: 15px;
+  --typography-label-large-fontfamily: var(--font-family-body);
+  --typography-label-large-fontweight: 700;
+  --typography-label-large-fontstyle: normal;
+  --typography-label-large-letterspacing: 0.01em;
+  --typography-label-large-lineheight: 22px;
+  --typography-label-large-texttransform: none;
+
+  --typography-label-medium-fontsize: 13px;
+  --typography-label-medium-fontfamily: var(--font-family-body);
+  --typography-label-medium-fontweight: 700;
+  --typography-label-medium-fontstyle: normal;
+  --typography-label-medium-letterspacing: 0.02em;
+  --typography-label-medium-lineheight: 18px;
+  --typography-label-medium-texttransform: none;
+
+  --typography-label-small-fontsize: 12px;
+  --typography-label-small-fontfamily: var(--font-family-body);
+  --typography-label-small-fontweight: 700;
+  --typography-label-small-fontstyle: normal;
+  --typography-label-small-letterspacing: 0.04em;
+  --typography-label-small-lineheight: 16px;
+  --typography-label-small-texttransform: uppercase;
+
+  /* Price (menu and checkout). Tabular figures keep amounts aligned. */
+  --typography-price-large-fontsize: 22px;
+  --typography-price-large-fontfamily: var(--font-family-body);
+  --typography-price-large-fontweight: 700;
+  --typography-price-large-fontstyle: normal;
+  --typography-price-large-letterspacing: 0;
+  --typography-price-large-lineheight: 28px;
+  --typography-price-large-texttransform: none;
+  --typography-price-large-fontvariantnumeric: tabular-nums;
+
+  --typography-price-small-fontsize: 15px;
+  --typography-price-small-fontfamily: var(--font-family-body);
+  --typography-price-small-fontweight: 700;
+  --typography-price-small-fontstyle: normal;
+  --typography-price-small-letterspacing: 0;
+  --typography-price-small-lineheight: 22px;
+  --typography-price-small-texttransform: none;
+  --typography-price-small-fontvariantnumeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Tailwind mapping
+   Tailwind reads these in tailwind.config.ts under theme.extend. Components
+   use the class names (bg-primary, text-muted), never the raw variables.
+   ========================================================================== */
