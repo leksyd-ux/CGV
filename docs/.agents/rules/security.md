@@ -14,7 +14,7 @@ SEC-04. The server never trusts a client-supplied role, price, total, fee, payme
 
 SEC-05. Only `SUPER_ADMIN` can grant the `ADMIN` role (FR-043, R31).
 
-SEC-06. Phone OTP is issued and verified only by Supabase Auth. Do not build an OTP table, OTP generator, or OTP hasher (R32).
+SEC-06. Email/password authentication (no SSO) and deferred checkout phone OTP are issued and verified only by Supabase Auth. Do not build a password table, OTP table, OTP generator, or OTP hasher (R32).
 
 SEC-07. Five failed OTP entries within 15 minutes block the number for 30 minutes. Counters live in the `RateLimit` table (FR-003, R33, A-19).
 
@@ -32,7 +32,7 @@ SEC-13. Payment status changes only after the server verifies the Flutterwave tr
 
 SEC-14. Card data never enters the app, its database, or its logs. Payment happens on Flutterwave's hosted checkout (R36).
 
-SEC-15. The app collects only phone number, name, delivery address, order history, and payment reference (R38, PRD 7.5).
+SEC-15. The app collects only email, phone number (verified before purchase completion), name, delivery address, order history, and payment reference (R38, PRD 7.5).
 
 SEC-16. Logs never contain full phone numbers, full addresses, card data, OTP codes, tokens, signed URLs, or photo storage paths. Phone numbers in logs show no more than the last four digits (CS-07).
 

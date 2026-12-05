@@ -48,8 +48,9 @@ Not installed in Phase 0 (pending open questions in `AGENTS.md` Section 7): Flut
 
 ## Open Questions Flagged in Phase 0
 
-- **Q8 (SMS provider for Nigerian OTPs, 2026-12-05):** Still open. Stopped at Checkpoint 5 to ask the user whether to build the OTP flow with the SMS provider left unset (live OTP cannot be tested until Q8 is answered).
-- **Checkpoint 5 Auth Conflict (2026-12-05):** Stopped at Checkpoint 5 to ask Question A: Option 1 (Phone number with OTP via Supabase Auth, per PRD FR-001..003 & AGENTS.md R32/Section 2) vs Option 2 (Email and password, which requires updating PRD & AGENTS.md first).
+- **Checkpoint 5 Auth Resolution (2026-12-05):** User approved updating `PRD_v0.3_Household_Food_Pantry_App.md`, `AGENTS.md`, `docs/.agents/rules/security.md`, and `prisma/schema.prisma` to use **email and password sign-up/sign-in (no SSO)** via Supabase Auth, with **`+234` phone OTP verification deferred until completing a purchase (checkout CTA)**.
+- **Schema Update (`defer_phone_verification`, 2026-12-05, DB-22):** `User.phone` changed to nullable (`String? @unique @db.VarChar(16)`) and `User.phoneVerifiedAt DateTime?` added so email/password users can sign up and complete onboarding before verifying a Nigerian phone number at checkout.
+- **Q8 (SMS provider for Nigerian OTPs, 2026-12-05):** Built as a `PLACEHOLDER(Q8)` phone-OTP verification flow (via Supabase Auth + `RateLimit`) with the Nigerian SMS provider left unset until Q8 is answered.
 - **Q13 (Delivery zones):** Still open; `DeliveryZone` starts empty, and onboarding/addresses render empty states until admin defines zones.
 - **Brand palette (`PLACEHOLDER(brand-approval)`):** `design-tokens.css` v1.1 is the working palette pending owner approval (DS-03).
 

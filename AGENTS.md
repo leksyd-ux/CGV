@@ -43,7 +43,7 @@ The team has chosen these. You must never change, swap, upgrade by replacing, or
 | Styling | Tailwind CSS | No CSS-in-JS, no other UI styling library. |
 | Database | PostgreSQL, hosted on Supabase | No other database. No SQLite in production code. |
 | ORM | Prisma | No raw SQL except inside migrations or where a rule in Section 5 says so. No other ORM. |
-| Authentication | Supabase Auth, phone OTP | Never build a custom OTP code table, OTP sender, or OTP hasher. |
+| Authentication | Supabase Auth, email + password sign-in; deferred phone OTP at checkout | No SSO. Never build a custom password store, OTP code table, OTP sender, or OTP hasher. |
 | Payments | Flutterwave | Card, bank transfer, USSD, bank account, and COD only. No other payment provider. |
 | File storage | Supabase Storage, private bucket | For claim evidence photos only. |
 | Hosting | Vercel (app), Supabase (database and storage) | No other host. |
@@ -185,8 +185,8 @@ Check the role in each route handler and server action. Never rely on a hidden b
 **R31. Only SUPER_ADMIN grants the ADMIN role.**
 (FR-043)
 
-**R32. Use Supabase Auth for phone OTP, and nothing else.**
-Do not build an OTP table, OTP code generator, or OTP hasher. (PRD 7.2, FR-002)
+**R32. Use Supabase Auth for email/password sign-in and checkout phone OTP, and nothing else.**
+Do not build a password table, OTP table, OTP code generator, or OTP hasher. Phone verification (+234 OTP) is required before completing a purchase, not at initial sign-up. (PRD 7.2, FR-001, FR-002)
 
 **R33. OTP lockout rules.**
 Five failed OTP entries within 15 minutes block the number for 30 minutes. Counters live in the `RateLimit` table. (FR-003)
@@ -206,7 +206,7 @@ Read secrets from environment variables. Never commit them. Never print them, lo
 ### Personal Data and Privacy
 
 **R38. Collect only the data the service needs.**
-Customer data is limited to: phone, name, delivery address, order history, and payment reference. Do not add a field that collects anything else without a PRD change. (PRD 7.5)
+Customer data is limited to: email, phone (verified before purchase completion), name, delivery address, order history, and payment reference. Do not add a field that collects anything else without a PRD change. (PRD 7.5)
 
 **R39. Marketing messages need explicit consent.**
 Send marketing SMS or email only when `User.marketingOptIn` is true. The opt-out must work in one tap. (PRD 7.5)

@@ -1,0 +1,32 @@
+import { z } from "zod";
+import { nigerianPhoneSchema } from "@/features/auth/schemas";
+
+export const acknowledgePrivacySchema = z.object({
+  acknowledged: z.literal(true, {
+    message: "Please acknowledge the privacy notice to continue.",
+  }),
+});
+
+export const marketingChoiceSchema = z.object({
+  marketingOptIn: z.boolean(),
+});
+
+export const profileNameSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .max(100, "Name must be 100 characters or fewer.")
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : null)),
+});
+
+export const onboardingAddressSchema = z.object({
+  label: z.string().trim().min(1, "Enter an address label.").max(50),
+  area: z.string().trim().min(1, "Enter your area.").max(100),
+  street: z.string().trim().min(1, "Enter your street address.").max(200),
+  landmark: z.string().trim().max(200).optional(),
+  phone: nigerianPhoneSchema,
+  zoneId: z.string().uuid("Select a delivery area."),
+});
+
+export type OnboardingAddressInput = z.infer<typeof onboardingAddressSchema>;

@@ -14,7 +14,7 @@
 
 # 1. Product Summary
 
-The app serves households in Lagos with two services in one responsive web app. The Kitchen sells healthy, homemade cooked food in 1 kg and 2 kg bowls, delivered by in-house riders within one fixed window per order. The Pantry sells a curated range of foreign and trusted local products and snacks, each classified as Dry (raw packaged goods) or Wet (cooked, finished goods). Built with Next.js, TypeScript, Prisma, PostgreSQL on Supabase, and Vercel, it lets customers sign in with a phone OTP and pay through Flutterwave. Cash on delivery is available for Kitchen-only orders. Admins manage menus, the catalog, and dispatch.
+The app serves households in Lagos with two services in one responsive web app. The Kitchen sells healthy, homemade cooked food in 1 kg and 2 kg bowls, delivered by in-house riders within one fixed window per order. The Pantry sells a curated range of foreign and trusted local products and snacks, each classified as Dry (raw packaged goods) or Wet (cooked, finished goods). Built with Next.js, TypeScript, Prisma, PostgreSQL on Supabase, and Vercel, it lets customers sign up and sign in with email and password through Supabase Auth (no SSO), verify a Nigerian phone number (+234) with an OTP before completing a purchase, and pay through Flutterwave. Cash on delivery is available for Kitchen-only orders. Admins manage menus, the catalog, and dispatch.
 
 # 2. Problem Statement
 
@@ -123,9 +123,9 @@ The MVP explicitly does not include the following:
 
 | ID | Requirement | Priority | Acceptance Criteria |
 | --- | --- | --- | --- |
-| FR-001 | The system lets a user register with a Nigerian mobile number (+234 format). | Must | Numbers not starting with +234 are rejected with a clear error. Valid numbers start Supabase Auth phone sign-in. |
-| FR-002 | Supabase Auth issues and verifies a 6-digit OTP by SMS. | Must | OTP expires after 5 minutes. SMS delivery speed is tracked as measure M1 in Section 11, not as an acceptance test. |
-| FR-003 | The system locks OTP and login attempts after repeated failures. | Must | 5 failed OTP entries within 15 minutes block the number for 30 minutes. Counters are kept in the RateLimit table. |
+| FR-001 | The system lets a user register and sign in with email and password through Supabase Auth (no SSO). | Must | Valid email and strong password (8 to 128 characters) start Supabase Auth email/password sign-up or sign-in. Invalid credentials return a clear generic error. |
+| FR-002 | The system requires a verified Nigerian mobile number (+234 format) via a 6-digit SMS OTP through Supabase Auth before completing a purchase. | Must | Numbers not starting with +234 are rejected with a clear error. Checkout gates purchase completion behind a verify-phone CTA until `User.phoneVerifiedAt` is set. OTP expires after 5 minutes. SMS delivery speed is tracked as measure M1 in Section 11, not as an acceptance test. |
+| FR-003 | The system locks login and OTP verification attempts after repeated failures. | Must | 5 failed login or OTP entries within 15 minutes block the account/number for 30 minutes. Counters are kept in the RateLimit table. |
 | FR-004 | The system lets a user add, edit, and delete delivery addresses. | Must | Up to 5 addresses per user. Each stores label, area, street, landmark (optional), phone, and delivery zone. |
 | FR-005 | The system lets a user mark one address as default. | Should | One default per user. Default is pre-selected at checkout. |
 | FR-006 | The system lets a user update name and email. | Should | Email is optional. Email format is validated. |
@@ -454,7 +454,7 @@ The AI agent collects, organizes, and rates evidence for each refund claim. A hu
 
 - All traffic over HTTPS only. HSTS enabled.
 
-- **Authentication:** Phone OTP is issued and verified by Supabase Auth. The OtpRequest model is removed. Session cookies are HTTP-only, secure, and same-site.
+- **Authentication:** Email and password sign-up/sign-in (no SSO) and deferred +234 phone OTP verification (at purchase completion) are issued and verified by Supabase Auth. The OtpRequest model is removed. Session cookies are HTTP-only, secure, and same-site.
 
 - **Authorization:** Enforced in Next.js route handlers and server actions. Every admin and rider endpoint checks the role on the server.
 
@@ -504,7 +504,7 @@ The AI agent collects, organizes, and rates evidence for each refund claim. A hu
 
 - Explicit consent is required for marketing SMS and email. Opt-out is available in one tap.
 
-- Personal data is limited to what the service needs: phone, name, delivery address, order history, and payment reference. Card data is never stored by the app.
+- Personal data is limited to what the service needs: email, phone (verified before completing a purchase), name, delivery address, order history, and payment reference. Card data is never stored by the app.
 
 - Access, correction, and deletion requests follow FR-049 and close within 30 days.
 
@@ -763,7 +763,8 @@ enum NotificationChannel {
 model User {
   id                String         @id @default(uuid()) @db.Uuid
   supabaseUid       String         @unique @db.Uuid
-  phone             String         @unique @db.VarChar(16)
+  phone             String?        @unique @db.VarChar(16)
+  phoneVerifiedAt   DateTime?
   name              String?        @db.VarChar(100)
   email             String?        @unique @db.VarChar(255)
   role              Role           @default(CUSTOMER)
@@ -1457,7 +1458,7 @@ Every item below is a flagged assumption or a documented design decision. Each h
 
 **Scope:** The Must list in Section 5, frozen at the start of Phase 1. It includes:
 
-- Phone OTP login through Supabase Auth, with the RateLimit table.
+- Email and password sign-up/sign-in through Supabase Auth, with deferred +234 phone OTP verification at checkout and the RateLimit table.
 
 - Kitchen menu, cart, and checkout with Flutterwave and COD (COOKED-only orders).
 
