@@ -1,17 +1,23 @@
+import {
+  EMPTY_ZONES_MESSAGE,
+  MAX_ADDRESSES_PER_USER,
+} from "@/features/addresses/constants";
 import type { Result } from "@/lib/result";
 import type { OnboardingAddressInput } from "@/features/onboarding/schemas";
 import {
+  acknowledgeUserPrivacy,
+  completeUserOnboarding,
   countUserAddresses,
   createUserAddress,
   findActiveZoneById,
+  findActiveAreaById,
   updateUserMarketingOptIn,
   updateUserName,
   type UserProfileSummary,
 } from "@/server/db/user-repository";
 
 export const DEFAULT_MARKETING_OPT_IN = false;
-export const MAX_ADDRESSES_PER_USER = 5; // FR-004, A-25
-export const EMPTY_ZONES_MESSAGE = "Delivery areas are not set up yet.";
+export { EMPTY_ZONES_MESSAGE, MAX_ADDRESSES_PER_USER };
 
 export type OnboardingStep = 1 | 2 | 3 | 4;
 
@@ -54,6 +60,14 @@ export function advanceOnboardingStep(
 }
 
 export type OnboardingStore = {
+  acknowledgePrivacy: (
+    userId: string,
+    acknowledgedAt: Date,
+  ) => Promise<UserProfileSummary>;
+  completeOnboarding: (
+    userId: string,
+    completedAt: Date,
+  ) => Promise<UserProfileSummary>;
   updateMarketingOptIn: (
     userId: string,
     marketingOptIn: boolean,
@@ -62,6 +76,9 @@ export type OnboardingStore = {
   findActiveZoneById: (
     zoneId: string,
   ) => Promise<{ id: string; name: string } | null>;
+  findActiveArea?: (
+    areaId: string,
+  ) => Promise<{ id: string; zoneId: string; name: string } | null>;
   countAddresses: (userId: string) => Promise<number>;
   createAddress: (
     input: OnboardingAddressInput & { userId: string },
@@ -69,12 +86,42 @@ export type OnboardingStore = {
 };
 
 const defaultStore: OnboardingStore = {
+  acknowledgePrivacy: acknowledgeUserPrivacy,
+  completeOnboarding: completeUserOnboarding,
   updateMarketingOptIn: updateUserMarketingOptIn,
   updateName: updateUserName,
   findActiveZoneById,
+  findActiveArea: findActiveAreaById,
   countAddresses: countUserAddresses,
   createAddress: createUserAddress,
 };
+
+export async function acknowledgePrivacy(
+  input: { userId: string },
+  store = defaultStore,
+  now = new Date(),
+): Promise<Result<{ acknowledgedAt: Date }>> {
+  // FR-049, R38: Persist the privacy acknowledgement on the server.
+  const user = await store.acknowledgePrivacy(input.userId, now);
+  return {
+    ok: true,
+    data: { acknowledgedAt: user.privacyAcknowledgedAt ?? now },
+  };
+}
+
+export async function completeOnboarding(
+  input: { userId: string },
+  store = defaultStore,
+  now = new Date(),
+): Promise<Result<{ completedAt: Date }>> {
+  // FR-004: Record completion in the database so routing never trusts
+  // user-editable Supabase metadata.
+  const user = await store.completeOnboarding(input.userId, now);
+  return {
+    ok: true,
+    data: { completedAt: user.onboardingCompletedAt ?? now },
+  };
+}
 
 export async function saveMarketingChoice(
   input: {
@@ -137,6 +184,20 @@ export async function saveOnboardingAddress(
     return { ok: false, error: EMPTY_ZONES_MESSAGE };
   }
 
+  let address = input.address;
+  if (input.address.areaId) {
+    const area = store.findActiveArea
+      ? await store.findActiveArea(input.address.areaId)
+      : null;
+    if (!area || area.zoneId !== input.address.zoneId) {
+      return {
+        ok: false,
+        error: "Choose an area that belongs to this delivery zone.",
+      };
+    }
+    address = { ...address, area: area.name };
+  }
+
   const existingCount = await store.countAddresses(input.userId);
   if (existingCount >= MAX_ADDRESSES_PER_USER) {
     return { ok: false, error: "You can save up to 5 delivery addresses." };
@@ -144,7 +205,7 @@ export async function saveOnboardingAddress(
 
   const created = await store.createAddress({
     userId: input.userId,
-    ...input.address,
+    ...address,
   });
 
   return { ok: true, data: { addressId: created.id } };

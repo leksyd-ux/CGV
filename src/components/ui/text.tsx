@@ -1,4 +1,3 @@
-// PLACEHOLDER(brand-approval): brand palette in design-tokens.css is pending owner approval (DS-03)
 import type { ReactNode } from "react";
 
 type TextVariant =
@@ -9,7 +8,9 @@ type TextVariant =
   | "label-medium"
   | "label-small"
   | "title-medium"
-  | "title-small";
+  | "title-small"
+  | "price-large"
+  | "price-small";
 
 type TextTone = "default" | "muted" | "error" | "success";
 
@@ -31,6 +32,8 @@ const VARIANT_CLASSES: Record<TextVariant, string> = {
   "label-small": "font-body text-label-small uppercase",
   "title-medium": "font-body text-title-medium",
   "title-small": "font-body text-title-small",
+  "price-large": "font-body text-price-large",
+  "price-small": "font-body text-price-small",
 };
 
 const TONE_CLASSES: Record<TextTone, string> = {

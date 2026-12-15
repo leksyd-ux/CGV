@@ -1,37 +1,86 @@
-// PLACEHOLDER(brand-approval): brand palette in design-tokens.css is pending owner approval (DS-03)
-import { ButtonLink } from "@/components/ui/button";
-import { Heading } from "@/components/ui/heading";
-import { Text } from "@/components/ui/text";
+import type { Metadata } from "next";
+import dynamic from "next/dynamic";
+import { AuthDialog } from "@/components/auth/auth-dialog";
+import { DeliveryPlanSection } from "@/components/marketing/delivery-plan-section";
+import { FaqSection } from "@/components/marketing/faq-section";
+import { HeroSection } from "@/components/marketing/hero-section";
+import { SiteFooter } from "@/components/marketing/site-footer";
+import { SiteHeader } from "@/components/marketing/site-header";
+import { WhyKpSection } from "@/components/marketing/why-kp-section";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/config/site";
+import { getKitchenMenu, getPantryCatalog } from "@/features/catalog/service";
+import type { KitchenDish, PantryProduct } from "@/features/catalog/types";
+import { logger } from "@/server/logger";
 
-export default function MarketingPage() {
+const ServicesSection = dynamic(() =>
+  import("@/components/marketing/services-section").then(
+    (mod) => mod.ServicesSection,
+  ),
+);
+
+const HowItWorksSection = dynamic(() =>
+  import("@/components/marketing/how-it-works-section").then(
+    (mod) => mod.HowItWorksSection,
+  ),
+);
+
+export const revalidate = 900;
+
+export const metadata: Metadata = {
+  title: `${SITE_NAME} | ${SITE_TAGLINE}`,
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    type: "website",
+  },
+  twitter: {
+    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+  },
+};
+
+export default async function MarketingPage() {
+  let dishes: KitchenDish[] = [];
+  let products: PantryProduct[] = [];
+
+  try {
+    [dishes, products] = await Promise.all([
+      getKitchenMenu(),
+      getPantryCatalog(),
+    ]);
+  } catch (err) {
+    logger.error("marketing.preview_failed", {
+      reason: err instanceof Error ? err.message : "unknown",
+    });
+  }
+
   return (
-    <main className="flex h-screen w-full items-center justify-center bg-background px-base-spacing py-large-spacing">
-      <section className="w-full max-w-xl rounded-large border border-outline-variant bg-surface p-extra-large-spacing shadow-level-1">
-        <div className="flex flex-col gap-base-spacing">
-          <Heading
-            as="h1"
-            size="headline-small"
-            className="sm:text-headline-large"
-          >
-            {/* PLACEHOLDER(name): product working name not yet chosen (A-26) */}
-            PLACEHOLDER(name)
-          </Heading>
-          <div className="flex flex-col gap-small-spacing">
-            <Text variant="body-large" tone="default">
-              Homemade cooked food in 1 kg and 2 kg bowls, delivered in Lagos.
-            </Text>
-            <Text variant="body-large" tone="muted">
-              A curated range of foreign and trusted local products, each
-              labelled Dry or Wet.
-            </Text>
-          </div>
-          <div className="pt-small-spacing">
-            <ButtonLink href="/sign-in" variant="primary">
-              Sign in
-            </ButtonLink>
-          </div>
-        </div>
-      </section>
+    <main className="min-h-screen bg-background text-on-background">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-base-spacing focus:top-base-spacing focus:z-50 focus:rounded-medium focus:bg-surface focus:px-base-spacing focus:py-small-spacing focus:font-body focus:text-label-large focus:text-on-surface focus:shadow-level-2 focus:outline-none focus:ring-2 focus:ring-focus"
+      >
+        Skip to content
+      </a>
+
+      <SiteHeader />
+
+      <div id="main-content">
+        <HeroSection dishes={dishes} products={products} />
+        <ServicesSection />
+        <HowItWorksSection />
+        <DeliveryPlanSection />
+        <WhyKpSection />
+        <FaqSection />
+      </div>
+      <SiteFooter />
+
+      <AuthDialog />
     </main>
   );
 }

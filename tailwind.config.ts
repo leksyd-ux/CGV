@@ -63,6 +63,23 @@ const config: Config = {
         display: "var(--font-family-display)",
         body: "var(--font-family-body)",
       },
+      keyframes: {
+        "blur-rise": {
+          "0%": {
+            opacity: "0",
+            transform: "translateY(0.55em)",
+            filter: "blur(6px)",
+          },
+          "100%": {
+            opacity: "1",
+            transform: "translateY(0)",
+            filter: "blur(0)",
+          },
+        },
+      },
+      animation: {
+        "blur-rise": "blur-rise 700ms ease-out both",
+      },
       fontSize: {
         "display-large": [
           "var(--typography-display-large-fontsize)",

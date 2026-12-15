@@ -22,6 +22,9 @@ const eslintConfig = [
       "next-env.d.ts",
       "playwright-report/**",
       "test-results/**",
+      // Third-party agent skill assets, not app code.
+      ".opencode/**",
+      ".impeccable/**",
     ],
   },
 ];

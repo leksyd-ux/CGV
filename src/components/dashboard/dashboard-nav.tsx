@@ -1,7 +1,11 @@
-// PLACEHOLDER(brand-approval): brand palette in design-tokens.css is pending owner approval (DS-03)
+"use client";
+
 import Link from "next/link";
-import { signOutAction } from "@/features/auth/actions";
+import { AccountMenu } from "@/components/dashboard/account-menu";
+import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
+import type { AccountProfile } from "@/features/account/types";
+import { signOutAction } from "@/features/auth/actions";
 
 export type DashboardSectionKey =
   "kitchen" | "pantry" | "orders" | "addresses" | "account";
@@ -13,19 +17,30 @@ export const DASHBOARD_NAV_ITEMS: Array<{
 }> = [
   { key: "kitchen", label: "Kitchen", href: "/kitchen" },
   { key: "pantry", label: "Pantry", href: "/pantry" },
-  { key: "orders", label: "Orders", href: "/orders" },
-  { key: "addresses", label: "Addresses", href: "/addresses" },
-  { key: "account", label: "Account", href: "/account" },
 ];
 
 type DashboardNavProps = {
   activeSection?: DashboardSectionKey;
+  profile?: AccountProfile;
 };
 
-export function DashboardNav({ activeSection }: DashboardNavProps) {
+export function DashboardNav({ activeSection, profile }: DashboardNavProps) {
   return (
-    <header className="w-full border-b border-outline-variant bg-surface">
-      <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-small-spacing px-base-spacing py-small-spacing">
+    <header className="sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/95 backdrop-blur">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-small-spacing px-base-spacing py-small-spacing sm:px-extra-large-spacing">
+        <div className="flex items-center justify-between gap-small-spacing">
+          <Logo href="/dashboard" />
+
+          <div className="flex items-center gap-small-spacing">
+            {profile ? <AccountMenu profile={profile} /> : null}
+            <form action={signOutAction}>
+              <Button type="submit" variant="secondary">
+                Sign out
+              </Button>
+            </form>
+          </div>
+        </div>
+
         <nav
           aria-label="Customer sections"
           className="flex flex-wrap items-center gap-small-spacing"
@@ -48,12 +63,6 @@ export function DashboardNav({ activeSection }: DashboardNavProps) {
             );
           })}
         </nav>
-
-        <form action={signOutAction}>
-          <Button type="submit" variant="secondary">
-            Sign out
-          </Button>
-        </form>
       </div>
     </header>
   );

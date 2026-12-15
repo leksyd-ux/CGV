@@ -13,3 +13,14 @@ export function formatKoboAsNaira(amountKobo: number): string {
 
   return `₦${naira}`;
 }
+
+export function parseNairaToKobo(value: string): number | null {
+  const normalized = value.replace(/[₦,\s]/g, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
+    return null;
+  }
+
+  const [whole, fraction = ""] = normalized.split(".");
+  const kobo = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+  return Number.isSafeInteger(kobo) ? kobo : null;
+}

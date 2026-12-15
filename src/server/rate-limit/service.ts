@@ -2,7 +2,8 @@ import type { RateLimit } from "@prisma/client";
 import {
   deleteRateLimitByKey,
   findRateLimitByKey,
-  upsertRateLimitEntry,
+  tryAdvanceRateLimit,
+  type RateLimitAdvance,
 } from "@/server/db/rate-limit-repository";
 import type { Result } from "@/lib/result";
 
@@ -11,27 +12,35 @@ import type { Result } from "@/lib/result";
 const LOGIN_IP_WINDOW_MS = 60 * 1000;
 const LOGIN_IP_MAX = 10;
 
+// Owner-selected anti-abuse cap on account creation (2026-12-11).
+const SIGNUP_IP_WINDOW_MS = 60 * 60 * 1000;
+const SIGNUP_IP_MAX = 5;
+
 const FAILURE_WINDOW_MS = 15 * 60 * 1000;
 const FAILURE_MAX = 5;
 const FAILURE_LOCK_MS = 30 * 60 * 1000;
 
+export const MAX_AUTH_FAILURES = FAILURE_MAX;
+
 const OTP_SEND_WINDOW_MS = 60 * 60 * 1000;
 const OTP_SEND_MAX = 3;
 
+const EMAIL_RESEND_WINDOW_MS = 60 * 60 * 1000;
+const EMAIL_RESEND_MAX = 3;
+
+// Bounded retries: worst case a contender loses once per successful peer
+// increment (<= max quota), so this covers a full burst before failing closed.
+const MAX_CAS_ATTEMPTS = 12;
+
 export type RateLimitStore = {
   findByKey: (key: string) => Promise<RateLimit | null>;
-  upsert: (input: {
-    key: string;
-    count: number;
-    windowStart: Date;
-    blockedUntil: Date | null;
-  }) => Promise<RateLimit>;
+  tryAdvance: (input: RateLimitAdvance) => Promise<boolean>;
   deleteByKey: (key: string) => Promise<void>;
 };
 
 const defaultStore: RateLimitStore = {
   findByKey: findRateLimitByKey,
-  upsert: upsertRateLimitEntry,
+  tryAdvance: tryAdvanceRateLimit,
   deleteByKey: deleteRateLimitByKey,
 };
 
@@ -43,38 +52,45 @@ async function consumeFixedWindowQuota(
   now: Date,
   store: RateLimitStore,
 ): Promise<Result<{ remaining: number }>> {
-  const existing = await store.findByKey(key);
-  const windowExpired =
-    !existing || now.getTime() - existing.windowStart.getTime() >= windowMs;
+  for (let attempt = 0; attempt < MAX_CAS_ATTEMPTS; attempt += 1) {
+    const existing = await store.findByKey(key);
 
-  if (
-    existing?.blockedUntil &&
-    existing.blockedUntil.getTime() > now.getTime()
-  ) {
-    return { ok: false, error: blockMessage };
-  }
+    if (
+      existing?.blockedUntil &&
+      existing.blockedUntil.getTime() > now.getTime()
+    ) {
+      return { ok: false, error: blockMessage };
+    }
 
-  const nextCount = windowExpired ? 1 : existing.count + 1;
-  const windowStart = windowExpired ? now : existing.windowStart;
+    const windowExpired =
+      !existing || now.getTime() - existing.windowStart.getTime() >= windowMs;
+    const windowStart = windowExpired ? now : existing.windowStart;
+    const nextCount = windowExpired ? 1 : existing.count + 1;
+    const overLimit = nextCount > maxCount;
 
-  if (nextCount > maxCount) {
-    await store.upsert({
+    const applied = await store.tryAdvance({
       key,
-      count: nextCount,
-      windowStart,
-      blockedUntil: new Date(windowStart.getTime() + windowMs),
+      expectedWindowStart: existing?.windowStart ?? null,
+      expectedCount: existing?.count ?? 0,
+      next: {
+        count: nextCount,
+        windowStart,
+        blockedUntil: overLimit
+          ? new Date(windowStart.getTime() + windowMs)
+          : null,
+      },
     });
-    return { ok: false, error: blockMessage };
+    if (!applied) continue;
+
+    if (overLimit) {
+      return { ok: false, error: blockMessage };
+    }
+
+    return { ok: true, data: { remaining: maxCount - nextCount } };
   }
 
-  await store.upsert({
-    key,
-    count: nextCount,
-    windowStart,
-    blockedUntil: null,
-  });
-
-  return { ok: true, data: { remaining: maxCount - nextCount } };
+  // Could not settle under contention: fail closed on the quota.
+  return { ok: false, error: blockMessage };
 }
 
 export async function consumeLoginIpQuota(
@@ -87,6 +103,21 @@ export async function consumeLoginIpQuota(
     LOGIN_IP_MAX,
     LOGIN_IP_WINDOW_MS,
     "Too many sign-in attempts. Wait one minute and try again.",
+    now,
+    store,
+  );
+}
+
+export async function consumeSignupIpQuota(
+  ip: string,
+  now = new Date(),
+  store = defaultStore,
+): Promise<Result<{ remaining: number }>> {
+  return consumeFixedWindowQuota(
+    `signup_ip:${ip}`,
+    SIGNUP_IP_MAX,
+    SIGNUP_IP_WINDOW_MS,
+    "Too many sign-up attempts. Please wait an hour and try again.",
     now,
     store,
   );
@@ -105,6 +136,34 @@ export async function consumeOtpSendQuota(
     now,
     store,
   );
+}
+
+export async function consumeEmailResendQuota(
+  email: string,
+  now = new Date(),
+  store = defaultStore,
+): Promise<Result<{ remaining: number }>> {
+  return consumeFixedWindowQuota(
+    `email_resend:${email}`,
+    EMAIL_RESEND_MAX,
+    EMAIL_RESEND_WINDOW_MS,
+    "Too many confirmation emails. Try again in one hour.",
+    now,
+    store,
+  );
+}
+
+/** Read-only attempt status for the verification UI. */
+export async function getAuthFailureStatus(
+  scope: "login" | "otp",
+  identifier: string,
+  store = defaultStore,
+): Promise<{ count: number; blockedUntil: Date | null }> {
+  const row = await store.findByKey(`fail_${scope}:${identifier}`);
+  return {
+    count: row?.count ?? 0,
+    blockedUntil: row?.blockedUntil ?? null,
+  };
 }
 
 export async function checkAuthFailureLock(
@@ -134,18 +193,34 @@ export async function recordAuthFailure(
   store = defaultStore,
 ): Promise<{ blockedUntil: Date | null; count: number }> {
   const key = `fail_${scope}:${identifier}`;
-  const existing = await store.findByKey(key);
-  const windowExpired =
-    !existing ||
-    now.getTime() - existing.windowStart.getTime() >= FAILURE_WINDOW_MS;
 
-  const count = windowExpired ? 1 : existing.count + 1;
-  const windowStart = windowExpired ? now : existing.windowStart;
-  const blockedUntil =
-    count >= FAILURE_MAX ? new Date(now.getTime() + FAILURE_LOCK_MS) : null;
+  for (let attempt = 0; attempt < MAX_CAS_ATTEMPTS; attempt += 1) {
+    const existing = await store.findByKey(key);
+    const windowExpired =
+      !existing ||
+      now.getTime() - existing.windowStart.getTime() >= FAILURE_WINDOW_MS;
 
-  await store.upsert({ key, count, windowStart, blockedUntil });
-  return { count, blockedUntil };
+    const count = windowExpired ? 1 : existing.count + 1;
+    const windowStart = windowExpired ? now : existing.windowStart;
+    const blockedUntil =
+      count >= FAILURE_MAX ? new Date(now.getTime() + FAILURE_LOCK_MS) : null;
+
+    const applied = await store.tryAdvance({
+      key,
+      expectedWindowStart: existing?.windowStart ?? null,
+      expectedCount: existing?.count ?? 0,
+      next: { count, windowStart, blockedUntil },
+    });
+    if (applied) {
+      return { count, blockedUntil };
+    }
+  }
+
+  const latest = await store.findByKey(key);
+  return {
+    count: latest?.count ?? 1,
+    blockedUntil: latest?.blockedUntil ?? null,
+  };
 }
 
 export async function clearAuthFailures(

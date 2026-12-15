@@ -1,9 +1,10 @@
-// PLACEHOLDER(brand-approval): brand palette in design-tokens.css is pending owner approval (DS-03)
 import type { ReactNode } from "react";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ProfileAvatar } from "@/components/dashboard/profile-avatar";
+import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
+import { formatProfileDate } from "@/lib/format-date";
 
 export type ViewState = "loading" | "empty" | "error" | "success";
 
@@ -13,6 +14,9 @@ export type AccountSnapshot = {
   phone: string | null;
   phoneVerifiedAt: Date | null;
   marketingOptIn: boolean;
+  privacyAcknowledgedAt?: Date | null;
+  createdAt?: Date | null;
+  emailVerifiedAt?: Date | null;
 };
 
 type StateFrameProps = {
@@ -98,30 +102,6 @@ export function SectionStateFrame({
   );
 }
 
-export function KitchenEmptySection({
-  state = "empty",
-}: {
-  state?: ViewState;
-}) {
-  return (
-    <SectionStateFrame
-      state={state}
-      title="Kitchen"
-      emptyMessage="The menu is not published yet."
-    />
-  );
-}
-
-export function PantryEmptySection({ state = "empty" }: { state?: ViewState }) {
-  return (
-    <SectionStateFrame
-      state={state}
-      title="Pantry"
-      emptyMessage="The catalog is not published yet."
-    />
-  );
-}
-
 export function OrdersEmptySection({ state = "empty" }: { state?: ViewState }) {
   return (
     <SectionStateFrame
@@ -132,43 +112,36 @@ export function OrdersEmptySection({ state = "empty" }: { state?: ViewState }) {
   );
 }
 
-export function AddressesEmptySection({
-  state = "empty",
+function AccountDetailRow({
+  label,
+  children,
 }: {
-  state?: ViewState;
+  label: string;
+  children: ReactNode;
 }) {
   return (
-    <SectionStateFrame
-      state={state}
-      title="Addresses"
-      emptyMessage="No saved addresses."
-      emptyAction={
-        <div className="flex flex-col items-start gap-extra-small-spacing">
-          <Button
-            type="button"
-            variant="primary"
-            disabled
-            aria-describedby="addresses-disabled-why"
-          >
-            Add address
-          </Button>
-          <Text id="addresses-disabled-why" variant="body-small" tone="muted">
-            Delivery areas are not set up yet.
-          </Text>
-        </div>
-      }
-    />
+    <div className="flex flex-col gap-extra-small-spacing py-base-spacing first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-base-spacing">
+      <dt className="font-body text-label-medium text-text-muted">{label}</dt>
+      <dd className="font-body text-body-medium text-text sm:text-right">
+        {children}
+      </dd>
+    </div>
   );
 }
 
 export function AccountSection({
   account,
+  addressCount,
   state = "success",
 }: {
   account: AccountSnapshot;
+  addressCount?: number;
   state?: ViewState;
 }) {
   const isPhoneVerified = Boolean(account.phone && account.phoneVerifiedAt);
+  const isEmailVerified = Boolean(account.emailVerifiedAt);
+  const memberSince = formatProfileDate(account.createdAt);
+  const privacyAcknowledged = formatProfileDate(account.privacyAcknowledgedAt);
 
   return (
     <SectionStateFrame
@@ -176,43 +149,80 @@ export function AccountSection({
       title="Account"
       emptyMessage="No account details available."
     >
-      <dl className="flex flex-col gap-small-spacing">
-        <div>
-          <dt className="font-body text-label-medium text-text-muted">Name</dt>
-          <dd className="font-body text-body-medium text-text">
-            {account.name ?? "Not set"}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-body text-label-medium text-text-muted">Email</dt>
-          <dd className="font-body text-body-medium text-text">
-            {account.email ?? "Not set"}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-body text-label-medium text-text-muted">Phone</dt>
-          <dd className="flex flex-wrap items-center gap-small-spacing font-body text-body-medium text-text">
-            <span>
-              {isPhoneVerified && account.phone
-                ? account.phone
-                : "Not verified yet (required before completing a purchase)"}
+      <div className="flex flex-col gap-large-spacing">
+        <div className="flex items-center gap-base-spacing border-b border-outline-variant pb-large-spacing">
+          <ProfileAvatar
+            name={account.name}
+            email={account.email}
+            size="large"
+          />
+          <div className="flex min-w-0 flex-col gap-extra-small-spacing">
+            <span className="truncate font-display text-title-large text-text">
+              {account.name ?? "Your profile"}
             </span>
-            {!isPhoneVerified ? (
-              <ButtonLink href="/verify-phone" variant="secondary">
-                Verify phone
-              </ButtonLink>
-            ) : null}
-          </dd>
+            <span className="truncate font-body text-body-medium text-text-muted">
+              {account.email ?? "No email on file"}
+            </span>
+          </div>
         </div>
-        <div>
-          <dt className="font-body text-label-medium text-text-muted">
-            Marketing updates
-          </dt>
-          <dd className="font-body text-body-medium text-text">
-            {account.marketingOptIn ? "Opted in" : "Off"}
-          </dd>
-        </div>
-      </dl>
+
+        <dl className="flex flex-col divide-y divide-outline-variant">
+          <AccountDetailRow label="Full name">
+            {account.name ?? "Not set"}
+          </AccountDetailRow>
+          <AccountDetailRow label="Email">
+            <span className="inline-flex flex-wrap items-center gap-small-spacing">
+              <span>{account.email ?? "Not set"}</span>
+              <span
+                className={`inline-flex items-center rounded-small px-small-spacing py-extra-small-spacing font-body text-label-small ${
+                  isEmailVerified
+                    ? "bg-success-container text-success"
+                    : "bg-surface-variant text-text-muted"
+                }`}
+              >
+                {isEmailVerified ? "Verified" : "Not verified"}
+              </span>
+            </span>
+          </AccountDetailRow>
+          <AccountDetailRow label="Phone">
+            {isPhoneVerified && account.phone ? (
+              <span className="inline-flex flex-wrap items-center gap-small-spacing">
+                <span>{account.phone}</span>
+                <span className="inline-flex items-center rounded-small bg-success-container px-small-spacing py-extra-small-spacing font-body text-label-small text-success">
+                  Verified
+                </span>
+              </span>
+            ) : (
+              <span className="inline-flex flex-wrap items-center gap-small-spacing sm:justify-end">
+                <span>
+                  Not verified yet (required before completing a purchase)
+                </span>
+                <ButtonLink href="/verify-phone" variant="secondary">
+                  Verify phone
+                </ButtonLink>
+              </span>
+            )}
+          </AccountDetailRow>
+          <AccountDetailRow label="Marketing updates">
+            {account.marketingOptIn ? "On" : "Off"}
+          </AccountDetailRow>
+          <AccountDetailRow label="Privacy notice">
+            {privacyAcknowledged
+              ? `Acknowledged ${privacyAcknowledged}`
+              : "Not acknowledged yet"}
+          </AccountDetailRow>
+          {memberSince ? (
+            <AccountDetailRow label="Member since">
+              {memberSince}
+            </AccountDetailRow>
+          ) : null}
+          {typeof addressCount === "number" ? (
+            <AccountDetailRow label="Saved addresses">
+              {addressCount === 1 ? "1 address" : `${addressCount} addresses`}
+            </AccountDetailRow>
+          ) : null}
+        </dl>
+      </div>
     </SectionStateFrame>
   );
 }

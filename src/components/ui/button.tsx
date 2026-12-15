@@ -1,4 +1,3 @@
-// PLACEHOLDER(brand-approval): brand palette in design-tokens.css is pending owner approval (DS-03)
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
@@ -29,6 +28,13 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "border border-outline bg-secondary-container text-on-secondary-container hover:bg-surface-variant",
 };
 
+export function buttonClasses(
+  variant: ButtonVariant = "primary",
+  className = "",
+) {
+  return `${BASE_CLASSES} ${VARIANT_CLASSES[variant]} ${className}`.trim();
+}
+
 export function Button({
   children,
   variant = "primary",
@@ -39,7 +45,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`${BASE_CLASSES} ${VARIANT_CLASSES[variant]} ${className}`.trim()}
+      className={buttonClasses(variant, className)}
       {...props}
     >
       {children}
@@ -54,10 +60,7 @@ export function ButtonLink({
   className = "",
 }: LinkButtonProps) {
   return (
-    <Link
-      href={href}
-      className={`${BASE_CLASSES} ${VARIANT_CLASSES[variant]} ${className}`.trim()}
-    >
+    <Link href={href} className={buttonClasses(variant, className)}>
       {children}
     </Link>
   );

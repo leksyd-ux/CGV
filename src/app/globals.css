@@ -10,10 +10,105 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   html,
   body {
     background-color: var(--colour-roles-background);
     color: var(--colour-roles-text);
     font-family: var(--font-family-body);
+  }
+}
+
+/*
+ * Chrome does not render backdrop-filter on ::backdrop, so the fade/blur lives
+ * on the sibling .auth-dialog-backdrop layer. Keep the native backdrop clear.
+ */
+.auth-dialog::backdrop {
+  background: transparent;
+}
+
+.dashboard-modal::backdrop {
+  background: rgb(31 26 18 / 0.55);
+}
+
+.scroll-progress-track {
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  transition: transform 80ms linear;
+}
+
+.faq-summary {
+  list-style: none;
+}
+
+.faq-summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] .faq-icon {
+  transform: rotate(45deg);
+}
+
+.reveal-block[data-motion="armed"] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+
+.reveal-block[data-motion="visible"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-delay-1 {
+  transition-delay: 60ms;
+}
+
+.reveal-delay-2 {
+  transition-delay: 140ms;
+}
+
+.reveal-delay-3 {
+  transition-delay: 220ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tilt-stage {
+    perspective: 1100px;
+  }
+
+  .tilt-card {
+    transform-style: preserve-3d;
+    transform: translate3d(0, var(--scroll-shift, 0px), 0)
+      rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .tilt-layer {
+    transform: translateZ(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scroll-progress-track,
+  .reveal-block,
+  .reveal-block[data-motion="armed"],
+  .reveal-block[data-motion="visible"],
+  .tilt-card,
+  .tilt-layer {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    transition-delay: 0ms !important;
   }
 }

@@ -1,10 +1,14 @@
 import type { Result } from "@/lib/result";
-import type { UserProfileSummary } from "@/server/db/user-repository";
+import type {
+  UpsertEmailUserResult,
+  UserProfileSummary,
+} from "@/server/db/user-repository";
 import {
   checkAuthFailureLock,
   clearAuthFailures,
   consumeLoginIpQuota,
   consumeOtpSendQuota,
+  consumeSignupIpQuota,
   recordAuthFailure,
 } from "@/server/rate-limit/service";
 
@@ -16,10 +20,12 @@ export type AuthProviderGateway = {
       needsEmailConfirmation: boolean;
     }>
   >;
-  signInWithEmail: (input: {
-    email: string;
-    password: string;
-  }) => Promise<Result<{ supabaseUid: string; email: string }>>;
+  signInWithEmail: (input: { email: string; password: string }) => Promise<
+    Result<{
+      supabaseUid: string;
+      email: string;
+    }>
+  >;
   signOut: () => Promise<Result<{ signedOut: true }>>;
   sendPhoneOtp: (phone: string) => Promise<Result<{ sent: true }>>;
   verifyPhoneOtp: (
@@ -32,7 +38,7 @@ export type AuthUserStore = {
   upsertEmailUser: (input: {
     supabaseUid: string;
     email: string;
-  }) => Promise<UserProfileSummary>;
+  }) => Promise<UpsertEmailUserResult>;
   updateVerifiedPhone: (
     userId: string,
     phone: string,
@@ -40,15 +46,18 @@ export type AuthUserStore = {
   ) => Promise<UserProfileSummary>;
 };
 
+const IDENTITY_CONFLICT_MESSAGE =
+  "This email is already linked to another account. Please sign in or contact support.";
+
 export async function signUpWithEmailPassword(
   input: { email: string; password: string; ip: string },
   deps: { auth: AuthProviderGateway; users: AuthUserStore },
 ): Promise<
   Result<{ user: UserProfileSummary; needsEmailConfirmation: boolean }>
 > {
-  const ipQuota = await consumeLoginIpQuota(input.ip);
-  if (!ipQuota.ok) {
-    return ipQuota;
+  const signupQuota = await consumeSignupIpQuota(input.ip);
+  if (!signupQuota.ok) {
+    return signupQuota;
   }
 
   const normalizedEmail = input.email.trim().toLowerCase();
@@ -61,15 +70,18 @@ export async function signUpWithEmailPassword(
     return authRes;
   }
 
-  const user = await deps.users.upsertEmailUser({
+  const userRes = await deps.users.upsertEmailUser({
     supabaseUid: authRes.data.supabaseUid,
     email: authRes.data.email,
   });
+  if (!userRes.ok) {
+    return { ok: false, error: IDENTITY_CONFLICT_MESSAGE };
+  }
 
   return {
     ok: true,
     data: {
-      user,
+      user: userRes.data,
       needsEmailConfirmation: authRes.data.needsEmailConfirmation,
     },
   };
@@ -79,13 +91,14 @@ export async function signInWithEmailPassword(
   input: { email: string; password: string; ip: string },
   deps: { auth: AuthProviderGateway; users: AuthUserStore },
 ): Promise<Result<{ user: UserProfileSummary }>> {
-  const ipQuota = await consumeLoginIpQuota(input.ip);
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const [ipQuota, lockCheck] = await Promise.all([
+    consumeLoginIpQuota(input.ip),
+    checkAuthFailureLock("login", normalizedEmail),
+  ]);
   if (!ipQuota.ok) {
     return ipQuota;
   }
-
-  const normalizedEmail = input.email.trim().toLowerCase();
-  const lockCheck = await checkAuthFailureLock("login", normalizedEmail);
   if (!lockCheck.ok) {
     return lockCheck;
   }
@@ -100,13 +113,23 @@ export async function signInWithEmailPassword(
     return authRes;
   }
 
-  await clearAuthFailures("login", normalizedEmail);
-  const user = await deps.users.upsertEmailUser({
-    supabaseUid: authRes.data.supabaseUid,
-    email: authRes.data.email,
-  });
+  const [, userRes] = await Promise.all([
+    clearAuthFailures("login", normalizedEmail),
+    deps.users.upsertEmailUser({
+      supabaseUid: authRes.data.supabaseUid,
+      email: authRes.data.email,
+    }),
+  ]);
+  if (!userRes.ok) {
+    return { ok: false, error: IDENTITY_CONFLICT_MESSAGE };
+  }
 
-  return { ok: true, data: { user } };
+  return {
+    ok: true,
+    data: {
+      user: userRes.data,
+    },
+  };
 }
 
 export async function requestCheckoutPhoneOtp(

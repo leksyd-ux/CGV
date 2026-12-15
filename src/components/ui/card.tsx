@@ -1,4 +1,3 @@
-// PLACEHOLDER(brand-approval): brand palette in design-tokens.css is pending owner approval (DS-03)
 import type { ReactNode } from "react";
 
 type CardProps = {

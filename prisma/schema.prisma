@@ -11,6 +11,8 @@ datasource db {
 enum Role {
   CUSTOMER
   RIDER
+  WORKER
+  SUPERVISOR
   ADMIN
   SUPER_ADMIN
 }
@@ -112,17 +114,20 @@ enum NotificationChannel {
 }
 
 model User {
-  id              String    @id @default(uuid()) @db.Uuid
-  supabaseUid     String    @unique @db.Uuid
-  phone           String?   @unique @db.VarChar(16)
-  phoneVerifiedAt DateTime?
-  name            String?   @db.VarChar(100)
-  email           String?   @unique @db.VarChar(255)
-  role           Role      @default(CUSTOMER)
-  marketingOptIn Boolean   @default(false)
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
-  deletedAt      DateTime?
+  id                    String    @id @default(uuid()) @db.Uuid
+  supabaseUid           String    @unique @db.Uuid
+  phone                 String?   @unique @db.VarChar(16)
+  phoneVerifiedAt       DateTime?
+  name                  String?   @db.VarChar(100)
+  email                 String?   @unique @db.VarChar(255)
+  role                  Role      @default(CUSTOMER)
+  marketingOptIn        Boolean   @default(false)
+  privacyAcknowledgedAt DateTime?
+  marketingConsentAt    DateTime?
+  onboardingCompletedAt DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  deletedAt             DateTime?
 
   addresses      Address[]
   cart           Cart?
@@ -160,13 +165,16 @@ model Address {
   phone     String   @db.VarChar(16)
   isDefault Boolean  @default(false)
   zoneId    String   @db.Uuid
+  areaId    String?  @db.Uuid
   createdAt DateTime @default(now())
 
-  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  zone   DeliveryZone @relation(fields: [zoneId], references: [id])
-  orders Order[]
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  zone         DeliveryZone  @relation(fields: [zoneId], references: [id])
+  deliveryArea DeliveryArea? @relation(fields: [areaId], references: [id], onDelete: SetNull)
+  orders       Order[]
 
   @@index([userId])
+  @@index([areaId])
 }
 
 model DeliveryZone {
@@ -177,6 +185,21 @@ model DeliveryZone {
 
   addresses Address[]
   windows   DeliveryWindow[]
+  areas     DeliveryArea[]
+}
+
+model DeliveryArea {
+  id        String   @id @default(uuid()) @db.Uuid
+  zoneId    String   @db.Uuid
+  name      String   @db.VarChar(100)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  zone      DeliveryZone @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  addresses Address[]
+
+  @@unique([zoneId, name])
+  @@index([zoneId])
 }
 
 model DeliveryWindow {
@@ -219,6 +242,8 @@ model Dish {
   name         String   @db.VarChar(150)
   description  String   @db.VarChar(1000)
   ingredients  String   @db.Text
+  imageUrl     String?  @db.VarChar(500)
+  altText      String?  @db.VarChar(300)
   price1KgKobo Int
   price2KgKobo Int
   isPublished  Boolean  @default(false)
@@ -227,10 +252,29 @@ model Dish {
   updatedAt    DateTime @updatedAt
 
   tags       ItemTag[]
+  portions   DishPortion[]
   cartItems  CartItem[]
   orderItems SubOrderItem[]
 
   @@index([isPublished, isSoldOut])
+}
+
+model DishPortion {
+  id        String   @id @default(uuid()) @db.Uuid
+  dishId    String   @db.Uuid
+  label     String   @db.VarChar(50)
+  priceKobo Int
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  dish       Dish           @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
+  orderItems SubOrderItem[]
+
+  @@unique([dishId, label])
+  @@index([dishId, isActive])
 }
 
 model Product {
@@ -323,15 +367,18 @@ model CartItem {
   cartId      String       @db.Uuid
   dishId      String?      @db.Uuid
   productId   String?      @db.Uuid
+  portionId   String?      @db.Uuid
   portionSize PortionSize?
   quantity    Int          @default(1)
   note        String?      @db.VarChar(200)
 
-  cart    Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  dish    Dish?    @relation(fields: [dishId], references: [id])
-  product Product? @relation(fields: [productId], references: [id])
+  cart    Cart         @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  dish    Dish?        @relation(fields: [dishId], references: [id])
+  product Product?     @relation(fields: [productId], references: [id])
+  portion DishPortion? @relation(fields: [portionId], references: [id])
 
   @@index([cartId])
+  @@index([portionId])
 }
 
 model Order {
@@ -387,16 +434,19 @@ model SubOrderItem {
   subOrderId    String       @db.Uuid
   dishId        String?      @db.Uuid
   productId     String?      @db.Uuid
+  portionId     String?      @db.Uuid
   portionSize   PortionSize?
   quantity      Int
   unitPriceKobo Int
   lineTotalKobo Int
 
-  subOrder SubOrder @relation(fields: [subOrderId], references: [id], onDelete: Cascade)
-  dish     Dish?    @relation(fields: [dishId], references: [id])
-  product  Product? @relation(fields: [productId], references: [id])
+  subOrder SubOrder     @relation(fields: [subOrderId], references: [id], onDelete: Cascade)
+  dish     Dish?        @relation(fields: [dishId], references: [id])
+  product  Product?     @relation(fields: [productId], references: [id])
+  portion  DishPortion? @relation(fields: [portionId], references: [id])
 
   @@index([subOrderId])
+  @@index([portionId])
 }
 
 model Payment {
@@ -564,13 +614,13 @@ enum EvidenceKind {
 }
 
 model RefundPolicyRule {
-  id               String   @id @default(uuid()) @db.Uuid
+  id               String       @id @default(uuid()) @db.Uuid
   reason           RefundReason
   claimWindowHours Int
   maxAmountKobo    Int?
   conditions       Json
-  isActive         Boolean  @default(true)
-  updatedAt        DateTime @updatedAt
+  isActive         Boolean      @default(true)
+  updatedAt        DateTime     @updatedAt
 
   assessments ClaimAssessment[]
 }
@@ -628,9 +678,9 @@ model ClaimAssessment {
   status          AiJobStatus     @default(PENDING)
   createdAt       DateTime        @default(now())
 
-  claim    RefundClaim       @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  claim      RefundClaim       @relation(fields: [claimId], references: [id], onDelete: Cascade)
   policyRule RefundPolicyRule? @relation(fields: [policyRuleId], references: [id])
-  feedback ClaimFeedback[]
+  feedback   ClaimFeedback[]
 
   @@index([claimId, createdAt])
 }

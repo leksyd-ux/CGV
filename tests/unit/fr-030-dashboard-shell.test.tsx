@@ -25,10 +25,7 @@ import {
 } from "@/components/dashboard/dashboard-nav";
 import {
   AccountSection,
-  AddressesEmptySection,
-  KitchenEmptySection,
   OrdersEmptySection,
-  PantryEmptySection,
 } from "@/components/dashboard/section-states";
 
 describe("R30 and DS-22 dashboard shell", () => {
@@ -38,36 +35,20 @@ describe("R30 and DS-22 dashboard shell", () => {
   });
 
   it("renders navigation items in the required order", () => {
+    // docs/decisions.md (Owner Customization Decisions, 2026-12-12): primary
+    // customer navigation is Kitchen and Pantry only. Orders, Addresses and
+    // Account remain reachable by deep link, not from the primary nav.
     expect(DASHBOARD_NAV_ITEMS.map((item) => item.label)).toEqual([
       "Kitchen",
       "Pantry",
-      "Orders",
-      "Addresses",
-      "Account",
     ]);
 
     const html = renderToStaticMarkup(<DashboardNav activeSection="kitchen" />);
     expect(html).toContain('href="/kitchen"');
     expect(html).toContain('href="/pantry"');
-    expect(html).toContain('href="/orders"');
-    expect(html).toContain('href="/addresses"');
-    expect(html).toContain('href="/account"');
-  });
-
-  it("renders Kitchen empty state with no action", () => {
-    const html = renderToStaticMarkup(<KitchenEmptySection />);
-    expect(html).toContain("Kitchen");
-    expect(html).toContain("The menu is not published yet.");
-    expect(html).not.toContain("<button");
-    expect(html).not.toContain("₦");
-  });
-
-  it("renders Pantry empty state with no action", () => {
-    const html = renderToStaticMarkup(<PantryEmptySection />);
-    expect(html).toContain("Pantry");
-    expect(html).toContain("The catalog is not published yet.");
-    expect(html).not.toContain("<button");
-    expect(html).not.toContain("₦");
+    expect(html).not.toContain('href="/orders"');
+    expect(html).not.toContain('href="/addresses"');
+    expect(html).not.toContain('href="/account"');
   });
 
   it("renders Orders empty state with no action", () => {
@@ -76,15 +57,6 @@ describe("R30 and DS-22 dashboard shell", () => {
     expect(html).toContain("You have no orders yet.");
     expect(html).not.toContain("<button");
     expect(html).not.toContain("₦");
-  });
-
-  it("renders Addresses empty state with disabled Add address button and reason", () => {
-    const html = renderToStaticMarkup(<AddressesEmptySection />);
-    expect(html).toContain("Addresses");
-    expect(html).toContain("No saved addresses.");
-    expect(html).toContain("Add address");
-    expect(html).toContain("disabled");
-    expect(html).toContain("Delivery areas are not set up yet.");
   });
 
   it("renders Account section with session fields and deferred verify-phone CTA", () => {
@@ -108,12 +80,12 @@ describe("R30 and DS-22 dashboard shell", () => {
 
   it("renders loading and error states cleanly without raw stack traces", () => {
     const loadingHtml = renderToStaticMarkup(
-      <KitchenEmptySection state="loading" />,
+      <OrdersEmptySection state="loading" />,
     );
     expect(loadingHtml).toContain("Loading...");
 
     const errorHtml = renderToStaticMarkup(
-      <PantryEmptySection state="error" />,
+      <OrdersEmptySection state="error" />,
     );
     expect(errorHtml).toContain("Something went wrong loading this section.");
   });

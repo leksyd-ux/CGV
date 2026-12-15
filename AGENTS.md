@@ -47,6 +47,7 @@ The team has chosen these. You must never change, swap, upgrade by replacing, or
 | Payments | Flutterwave | Card, bank transfer, USSD, bank account, and COD only. No other payment provider. |
 | File storage | Supabase Storage, private bucket | For claim evidence photos only. |
 | Hosting | Vercel (app), Supabase (database and storage) | No other host. |
+| Membership | One-time Membership Pass only (Phase 2 pilot) | No recurring billing. No stored card or mandate. Any change needs a PRD change. |
 
 **The Prisma schema is locked.** It is PRD Section 10 plus the refund models from v0.3. You may:
 
@@ -236,8 +237,8 @@ An order above NGN 50,000 is held for admin fraud review. Do not dispatch it unt
 
 ### Scope
 
-**R47. Build only the Phase 1 scope.**
-Never build any of the following in the MVP. They are out of scope (PRD 3.2):
+**R47. Build only the current phase.**
+Never build any item outside the current phase. Subscriptions, recurring billing, and weekly meal plans are out of scope for every phase in this plan. The one-time Membership Pass is allowed only in the Phase 2 pilot, and only under FR-065 to FR-076 of PRD v0.4. Every other item in the out-of-scope list stays out of scope (PRD 3.2):
 - Marketplace of third-party cooks or vendors
 - Native iOS or Android app
 - Seller or vendor upload portal
@@ -245,7 +246,6 @@ Never build any of the following in the MVP. They are out of scope (PRD 3.2):
 - Recommendations, personalized search, or demand forecasting
 - Automated NAFDAC or import permit checks
 - Cities other than Lagos
-- Subscriptions or meal plans
 - Loyalty program or referral system
 - Inventory sync with external warehouse or ERP systems
 - Nutrient-content claims
@@ -255,6 +255,22 @@ Zones come from the admin's DeliveryZone records (Q13). Do not hard-code zones.
 
 **R49. Dish and product prices are not final until the open questions are answered.**
 Use the placeholder values in the PRD and mark them in code with a `// PLACEHOLDER(Qn)` comment. Do not invent a price.
+
+### Membership Pass (Phase 2 pilot only)
+
+R50 to R53 apply only to the Phase 2 Membership Pass pilot under FR-065 to FR-076 of PRD v0.4. Do not build them in Phase 1.
+
+**R50. Pass purchase is one payment.**
+A Membership Pass is bought with a single Flutterwave charge through the normal checkout. Never store a card, token, or mandate for a pass. Never create a recurring charge. (FR-065, R36, MON-27)
+
+**R51. Pass entitlement is server-side.**
+The server decides whether a user holds an ACTIVE pass and how many free drops remain. The client never sends pass status, drop count, or price tier. (FR-066, SEC-31)
+
+**R52. One price per product.**
+The server calculates one shown price for each product. Member and free-user prices are identical. Never add a member price field. (FR-068, MON-26)
+
+**R53. Pass economics stay inside the rules.**
+The excess drop fee must be above the last-mile cost per drop. A pass cannot grant unlimited free drops. (FR-069, MON-28)
 
 ---
 
@@ -478,6 +494,7 @@ If any item above fails, the task is not done. Say so plainly. Do not mark it co
 | Q13: Delivery zones | Zone fees and windows | Read zones from the admin's DeliveryZone records. Do not hard-code them. |
 | Q14: Cancellation cutoff | Same-day cancellation | Do not build cancellation rules beyond the PRD. Ask. |
 | Q22: WET products in the Pantry | Whether a WET product can be sold in the Pantry at all | Build the routing rule (R11). Do not sell a WET product outside COOKED sub-orders. Ask before enabling any WET pantry item. |
+| Q29 to Q36 (Membership Pass) | Pass price, drop rules, windows, rate and rounding, refund policy, terms, accounting, import shipping | Use the `PLACEHOLDER(...)` value from the addendum. Do not publish or sell a pass. |
 | Q9 and Q16: Database region and data controller registration | Hosting and compliance setup | Do not choose a region. Ask. |
 | A-28: Worker scheduler (Vercel Hobby cron runs once a day) | How often AI and hold-release jobs pick up work | Write the worker so it can run every minute. Do not pick a scheduler or change the Vercel plan. Ask. |
 
@@ -495,3 +512,21 @@ If any item above fails, the task is not done. Say so plainly. Do not mark it co
 - If the PRD contradicts itself, stop and report it. Name both sections.
 
 **Final reminder:** Features go into tasks. Rules go into this file. Do not let a feature request override a rule in Section 3.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

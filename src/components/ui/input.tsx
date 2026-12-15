@@ -1,11 +1,16 @@
-// PLACEHOLDER(brand-approval): brand palette in design-tokens.css is pending owner approval (DS-03)
 import type { InputHTMLAttributes } from "react";
+import {
+  FIELD_TRANSITION_CLASSES,
+  fieldStateClasses,
+  resolveFieldState,
+} from "@/components/ui/field-state";
 
 type TextInputProps = InputHTMLAttributes<HTMLInputElement> & {
   id: string;
   label: string;
   error?: string;
   hint?: string;
+  valid?: boolean;
 };
 
 export function TextInput({
@@ -13,6 +18,7 @@ export function TextInput({
   label,
   error,
   hint,
+  valid = false,
   className = "",
   ...props
 }: TextInputProps) {
@@ -21,6 +27,9 @@ export function TextInput({
   const describedBy = [hint ? hintId : null, error ? errorId : null]
     .filter(Boolean)
     .join(" ");
+  const stateClasses = fieldStateClasses(
+    resolveFieldState(Boolean(error), valid),
+  );
 
   return (
     <div className="flex flex-col gap-extra-small-spacing">
@@ -36,9 +45,7 @@ export function TextInput({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className={`min-h-[44px] w-full rounded-small border bg-background px-medium-spacing py-small-spacing font-body text-body-medium text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:bg-disabled-fill disabled:text-disabled-text ${
-          error ? "border-error" : "border-outline"
-        } ${className}`.trim()}
+        className={`min-h-[44px] w-full rounded-medium border bg-background px-medium-spacing py-small-spacing font-body text-body-medium text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:bg-disabled-fill disabled:text-disabled-text ${FIELD_TRANSITION_CLASSES} ${stateClasses} ${className}`.trim()}
         {...props}
       />
       {error ? (

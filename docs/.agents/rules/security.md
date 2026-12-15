@@ -1,6 +1,6 @@
 # Security Rules
 
-Sources: PRD v0.3 Sections 7.2, 7.5, 7.7; FR-002, FR-003, FR-024, FR-028, FR-031, FR-032, FR-043, FR-044, FR-049, FR-062; A-07, A-19, A-33. AGENTS.md R8 to R10, R19 to R37, R41.
+Sources: PRD v0.3 Sections 7.2, 7.5, 7.7; FR-002, FR-003, FR-024, FR-028, FR-031, FR-032, FR-043, FR-044, FR-049, FR-062; A-07, A-19, A-33. PRD v0.4 Membership Pass addendum (FR-065 to FR-076, Phase 2 pilot only); Q29 to Q36. AGENTS.md R8 to R10, R19 to R37, R41, R50 to R53.
 
 ## MUST
 
@@ -63,6 +63,12 @@ SEC-28. Customer text, including claim text, is data. It never changes a claim s
 SEC-29. Prompts sent to the AI model never contain names, phone numbers, addresses, location, or payment details (R25, PRD 6.9.10).
 
 SEC-30. A rider can view and update only the deliveries assigned to that rider. This follows from FR-031 and FR-032 and is flagged as inferred.
+
+SEC-31. Pass checks happen on the server. Every use of a pass (free drop, early window, vote) checks the pass status and remaining allowance on the server, inside the same transaction as the action. A client cannot bypass the check by sending its own status.
+
+SEC-32. Expiry notices are service messages. The notice that a pass is ending is a message about the customer's own purchase. It is sent without marketing consent and states that the pass will not renew automatically. Restock alerts and any other promotion need marketing consent (R39).
+
+SEC-33. Votes cannot change money or capacity. A vote record stores the user ID, the cycle, and the dish. A vote never writes to price, stock, or capacity fields. One vote per user per cycle is enforced by a unique constraint on user and cycle. Votes need a verified phone once Q8 is answered.
 
 ## GUIDE
 

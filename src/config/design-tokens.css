@@ -1,6 +1,6 @@
 /* ==========================================================================
    DESIGN TOKENS: Household Food and Pantry Web App
-   Version 1.1 (draft for owner approval)
+   Version 1.1 (owner-approved 2026-12-12)
    Owner rule file: agents/rules/design-system-rule.md (DS-02, DS-03)
 
    Brand direction: beige surfaces, yellow as the main accent.
@@ -8,7 +8,7 @@
 
    Source: derived from beige and yellow references on Figma colour pages
    (beige, buff) and a Solar Yellow reference, not copied from one Dribbble
-   shot. Owner approval is pending: PLACEHOLDER(brand-approval).
+   shot. Palette approved by the owner (docs/decisions.md, 2026-12-12).
 
    Rules for using this file:
    - Components use COLOUR ROLES (section 2). Never use primitives directly

@@ -21,7 +21,9 @@ test.describe("Dashboard boot proof and session protection", () => {
       "/orders",
       "/addresses",
       "/account",
+      "/checkout",
       "/verify-phone",
+      "/admin",
     ]) {
       await page.goto(route);
       await expect(page).toHaveURL(/\/sign-in$/);

@@ -5,7 +5,7 @@ description: Use for any admin action that creates, edits, publishes, unpublishe
 
 # Admin Data Change
 
-This skill teaches the order for every admin write. The laws live in AGENTS.md (R18, R22, R27, R30, R31), database-schema.md (DB-15 to DB-18), security.md (SEC-03 to SEC-05, SEC-23), and PRD Section 5.6.
+This skill teaches the order for every admin write. The laws live in AGENTS.md (R18, R22, R27, R30, R31), database-schema.md (DB-15 to DB-18, DB-24), security.md (SEC-03 to SEC-05, SEC-23), and PRD Section 5.6. The snapshot gate applies only to Phase 2 under FR-071.
 
 ## Steps
 
@@ -16,6 +16,7 @@ This skill teaches the order for every admin write. The laws live in AGENTS.md (
    - Product: classification is set (FR-038). A WET product also needs `shelfLifeNote` (R11, FR-017). A tag approval records admin ID and time (FR-040).
    - Capacity: the value is a whole number (FR-039).
    - Dish or product with a price still marked `PLACEHOLDER(Qn)`: do not publish (MON-14, DS-20).
+   - Product snapshot fields (`gbpPricePence`, `fxRateKoboPerGbp`, `fxRateDate`, `importShippingKobo`): do not publish with any null value (DB-24, FR-071, Phase 2 only).
 5. Run one transaction. Inside it, change the record and write the audit entry together (R27, DB-10, FR-044). If either write fails, both roll back.
 6. Unpublish instead of delete. If the record is referenced by any cart, sub-order, or order, set `isPublished` to false. Do not delete (R18, DB-17, FR-037).
 7. Route refunds through the payment skill. A refund decision records the admin decision here. The money movement runs in `flutterwave-payments-and-refunds` (R22, FR-042). Never call Flutterwave from an admin action directly.
@@ -48,6 +49,7 @@ export async function setProductPublished(input: PublishInput, ctx: AdminCtx): P
 - Trusting a role sent in the request body (SEC-04).
 - Updating or deleting an audit row (R27, DB-16).
 - Publishing a product that has no classification or a WET product without a shelf-life note (FR-038).
+- Publishing a product with a null price snapshot field (DB-24, FR-071).
 - Granting `ADMIN` from an `ADMIN` account (R31).
 - Calling the payment provider from an admin action (R22).
 

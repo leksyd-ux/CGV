@@ -1,6 +1,6 @@
 # Database Schema Rules
 
-Sources: PRD v0.3 Section 10, the refund models in Section 10 (v0.3), Sections 5.9 and 6.9. AGENTS.md Section 2 and R1, R6, R10, R12 to R18, R27.
+Sources: PRD v0.3 Section 10, the refund models in Section 10 (v0.3), Sections 5.9 and 6.9. PRD v0.4 Membership Pass addendum Section 6 (FR-065 to FR-076, Phase 2 pilot only). AGENTS.md Section 2 and R1, R6, R10, R12 to R18, R27, R50 to R53.
 
 The Prisma schema is the only definition of the database. It is locked to the PRD. Changes follow the rules below.
 
@@ -51,6 +51,14 @@ DB-21. Raw SQL appears only in migrations and in `src/server/db/` repositories. 
 DB-22. A model, enum, or field that is not in PRD Section 10, 5.9, or 6.9 needs a logged decision in `docs/decisions.md` before it is added.
 
 DB-23. Money-related rows store the unit price and line total at the time of sale (`unitPriceKobo`, `lineTotalKobo`). Later price changes never alter a confirmed order (PRD 8.4 rule 3).
+
+DB-24. Snapshot fields are required before publish. `gbpPricePence`, `fxRateKoboPerGbp`, `fxRateDate`, and `importShippingKobo` must all be set before a product can be published (FR-071). Existing rows may keep null values until their first publish after migration. Add a check at the application layer and a test.
+
+DB-25. Membership is additive and logged. The `MembershipPass` model and the fields listed in addendum Section 6 are added only after a logged decision under DB-22. Each change is an additive migration (DB-02). No existing model is renamed.
+
+DB-26. One active pass per user. Enforce "one ACTIVE pass per user" with the application check (FR-076) inside a transaction that locks the user row. Add a test that two simultaneous purchases create only one pass.
+
+DB-27. Vote uniqueness. `(userId, cycleId, dishId)` is unique on the vote table once the vote table is added. Add a test for a repeated vote. (The vote table is added only after the decision under DB-22.)
 
 ## GUIDE
 

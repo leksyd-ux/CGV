@@ -5,11 +5,13 @@ import {
   clearAuthFailures,
   consumeLoginIpQuota,
   consumeOtpSendQuota,
+  consumeSignupIpQuota,
   recordAuthFailure,
 } from "@/server/rate-limit/service";
 
 const TEST_PREFIXES = [
   "login_ip:test-ip-",
+  "signup_ip:test-ip-",
   "otp_send:+23480999",
   "fail_login:test-",
   "fail_otp:+23480999",
@@ -77,5 +79,17 @@ describe("FR-003 RateLimit database enforcement", () => {
     }
     const fourthOtp = await consumeOtpSendQuota("+2348099900001", now);
     expect(fourthOtp.ok).toBe(false);
+  });
+
+  it("FR-003 limits sign-ups to 5 per IP per hour", async () => {
+    const now = new Date("2026-12-05T11:30:00.000Z");
+
+    for (let i = 0; i < 5; i += 1) {
+      const quota = await consumeSignupIpQuota("test-ip-2", now);
+      expect(quota.ok).toBe(true);
+    }
+
+    const sixth = await consumeSignupIpQuota("test-ip-2", now);
+    expect(sixth.ok).toBe(false);
   });
 });

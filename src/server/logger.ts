@@ -15,6 +15,7 @@ const REDACTED_KEYS = new Set([
   "card",
   "cvv",
   "pan",
+  "email",
   "signedurl",
   "photopath",
   "storagepath",

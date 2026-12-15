@@ -1,8 +1,8 @@
 # Design System Rules
 
-Sources: PRD v0.3 Sections 7.4 (accessibility), 7.6 (devices), 8.4 (pricing), FR-016, FR-018, FR-023, FR-026, FR-059, FR-060. AGENTS.md Section 2 (Tailwind is locked) and R23. Token file: `design-tokens.css` (version 1.1, draft for owner approval). Typography: Fraunces for headings, Nunito Sans for body.
+Sources: PRD v0.3 Sections 7.4 (accessibility), 7.6 (devices), 8.4 (pricing), FR-016, FR-018, FR-023, FR-026, FR-059, FR-060. PRD v0.4 Membership Pass addendum (FR-065 to FR-076, Phase 2 pilot only). AGENTS.md Section 2 (Tailwind is locked) and R23, R52. Token file: `design-tokens.css` (version 1.1, owner-approved 2026-12-12). Typography: Fraunces for headings, Nunito Sans for body.
 
-**Change from the previous version:** The brand placeholder (old DS-03) is resolved. Brand values now come from `design-tokens.css`: beige surfaces, yellow as the main accent. The only open item is owner approval of that palette, recorded as `PLACEHOLDER(brand-approval)`.
+**Change from the previous version:** The brand placeholder (old DS-03) is resolved. Brand values now come from `design-tokens.css`: beige surfaces, yellow as the main accent. The owner approved the palette on 2026-12-12 (`docs/decisions.md`).
 
 ## MUST
 
@@ -10,7 +10,7 @@ DS-01. Styling uses Tailwind CSS utility classes only. No CSS-in-JS, no second U
 
 DS-02. All colours, spacing, radius, elevation, and type styles come from `design-tokens.css`. The file is loaded once, in the root layout. Tailwind maps these variables in `tailwind.config.ts` under `theme.extend`. Components use the mapped class names (for example `bg-primary`, `text-muted`, `bg-surface`). Components never use a raw hex value or a primitive colour variable.
 
-DS-03. The brand palette in `design-tokens.css` is the approved working palette for development. It becomes final when the owner records approval in `docs/decisions.md`. Until then, every screen that uses brand colour carries `PLACEHOLDER(brand-approval)` in the file header, and the approval step is listed in the done checklist (AGENTS Section 6).
+DS-03. The brand palette in `design-tokens.css` is final. The owner approved it on 2026-12-12 (`docs/decisions.md`), and the `PLACEHOLDER(brand-approval)` file-header marker is retired. A future palette change is a logged decision under this rule, not a silent edit.
 
 DS-04. Yellow is the main accent: primary buttons, the active state of navigation, and key highlights. Beige is the main surface: page background and cards.
 
@@ -65,6 +65,14 @@ DS-29. Every price (menu, cart, checkout, order summary, receipts, admin tables)
 DS-30. Headings use Fraunces. Body text, labels, buttons, and form text use Nunito Sans. Do not use Fraunces for body text, and do not use a third font.
 
 DS-27. Only properties that exist in CSS may be tokenized. Do not add a token for a non-CSS value (for example a paragraph indent). Text case uses `text-transform`.
+
+DS-31. Show identical prices. A price component must not show a member label, a discount tag, or a strike-through price for members. Free users and members see the same number.
+
+DS-32. "Available from" wording. Before a member window closes, show free users "Available from [date and time]". Use the same wording on every screen. Never hide the item.
+
+DS-33. No pressure tactics. Do not show countdown timers that reset, fake scarcity such as "only 2 left" unless stock is real, or invented vote counts. Pass purchase has one clear button and one clear price. Cancel and "does not renew" text must be visible on the pass page.
+
+DS-34. Radius hierarchy. Containers (page cards, modals, popovers, sheets) use `rounded-large` (20 px). Controls (buttons, inputs, selects, nav pills) and inline notices use `rounded-medium` (12 px). Tags and compact badges use `rounded-small` (8 px). Avatars and icon-only circular buttons use `rounded-full`. Do not mix these roles; nested cards step down one level. Keep tiles in one grid equal height with `items-stretch`/`auto-rows-fr` and `h-full` cards.
 
 ## GUIDE
 

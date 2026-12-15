@@ -1,6 +1,6 @@
 # Money and Billing Rules
 
-Sources: PRD v0.3 Section 8 (business model and pricing rules), Section 7.2 (payments), Section 10 (money fields), FR-012, FR-024 to FR-028, FR-033, FR-042, FR-059; A-02 to A-06, A-10, A-13, A-29, A-31; Q4, Q10, Q19. AGENTS.md R1 to R7, R12, R22, R26, R27, R44.
+Sources: PRD v0.3 Section 8 (business model and pricing rules), Section 7.2 (payments), Section 10 (money fields), FR-012, FR-024 to FR-028, FR-033, FR-042, FR-059; A-02 to A-06, A-10, A-13, A-29, A-31; Q4, Q10, Q19. PRD v0.4 Membership Pass addendum Sections 4 and 5 (FR-065 to FR-076, Phase 2 pilot only); Q29 to Q36. AGENTS.md R1 to R7, R12, R22, R26, R27, R44, R50 to R53.
 
 ## Units
 
@@ -63,6 +63,20 @@ MON-22. The total shown at checkout is the total charged, to the kobo (FR-026, D
 MON-23. A price change applies to new carts and new orders only. A confirmed order keeps the prices it was sold at (PRD 8.4 rule 3, DB-23).
 
 MON-24. Stock and capacity holds expire after 15 minutes if the payment is not confirmed. Expired holds release automatically (FR-028, R12, A-24).
+
+MON-25. Price comes from the snapshot. Calculate a product's item cost from its GBP price in pence and its rate in kobo per pound, then round once at the final step using the rounding step set in Q31. Store the snapshot fields (FR-071). Never type a naira price by hand for a published product.
+
+MON-26. Shown price is the same for every user. Free users and members pay the same price for the same product. The server applies no member discount to products. The receipt shows the item cost and the import shipping as separate lines.
+
+MON-27. Pass purchase is a single charge. Buying a pass creates one Order with no sub-orders and one Payment. The pass is confirmed only after the same server-side check as FR-028 (reference and kobo amount match). No card detail or token is stored (R36).
+
+MON-28. Free drop rules. A drop is free only when all of these are true: the user holds an ACTIVE pass, the basket meets the basket minimum (`PLACEHOLDER(Q29)`), and the monthly allowance is not used up. Otherwise the excess drop fee applies. The excess drop fee must be higher than the drop cost (₦600 today, A-31). A rule check runs whenever the fee config changes.
+
+MON-29. One drop per address per window. Orders to the same address in the same window are merged into one drop. Only one delivery fee or allowance unit is used for the merged drop. The count is done in one transaction so two parallel orders cannot both use the last free drop (R15).
+
+MON-30. No stacking, no rollover. A user has at most one ACTIVE pass at a time (FR-076). Unused drops and unused days are not carried into a later pass. Refunds follow FR-075 and the counsel-approved policy only. No refund is made by default.
+
+MON-31. Revenue is recognised over the pass period. A pass is a liability until its period has passed. Record it that way (Q34). Do not book the full price as income at sale.
 
 ## GUIDE
 

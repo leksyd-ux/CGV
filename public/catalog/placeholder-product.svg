@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-labelledby="title desc">
+  <title id="title">K&amp;P pantry placeholder</title>
+  <desc id="desc">A simple beige and yellow placeholder image for a pantry product.</desc>
+  <rect width="600" height="600" fill="#F6F0E4"/>
+  <rect x="40" y="40" width="520" height="520" rx="32" fill="#E9D9B8"/>
+  <path d="M180 220h240v210a28 28 0 0 1-28 28H208a28 28 0 0 1-28-28V220Z" fill="#F4B400"/>
+  <path d="M210 160h180v70H210z" fill="#3B3325"/>
+  <rect x="232" y="255" width="136" height="18" rx="9" fill="#3B3325" opacity=".8"/>
+  <rect x="232" y="290" width="96" height="14" rx="7" fill="#3B3325" opacity=".55"/>
+  <text x="300" y="410" text-anchor="middle" font-family="Georgia, serif" font-size="44" font-weight="700" fill="#3B3325">K&amp;P</text>
+  <text x="300" y="455" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#3B3325">Pantry</text>
+</svg>

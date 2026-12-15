@@ -1,16 +1,15 @@
 import { randomUUID } from "crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  acknowledgePrivacy,
+  completeOnboarding,
   EMPTY_ZONES_MESSAGE,
   saveMarketingChoice,
   saveOnboardingAddress,
   saveProfileName,
 } from "@/features/onboarding/service";
 import { db } from "@/server/db/client";
-import {
-  listActiveDeliveryZones,
-  upsertEmailUser,
-} from "@/server/db/user-repository";
+import { upsertEmailUser } from "@/server/db/user-repository";
 
 const createdUserIds: string[] = [];
 
@@ -24,10 +23,13 @@ describe("FR-001, FR-004, R39 onboarding persistence", () => {
   });
 
   it("FR-001 creates email user with deferred null phone and default marketingOptIn=false", async () => {
-    const user = await upsertEmailUser({
+    const created = await upsertEmailUser({
       supabaseUid: randomUUID(),
       email: `test-${randomUUID()}@example.com`,
     });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    const user = created.data;
     createdUserIds.push(user.id);
 
     expect(user.phone).toBeNull();
@@ -55,18 +57,17 @@ describe("FR-001, FR-004, R39 onboarding persistence", () => {
     }
   });
 
-  it("FR-004 returns empty delivery zones on an empty database and rejects missing zone", async () => {
-    const zones = await listActiveDeliveryZones();
-    expect(zones).toEqual([]);
-
+  it("FR-004 rejects a delivery zone that is not active", async () => {
     const user = await upsertEmailUser({
       supabaseUid: randomUUID(),
       email: `zone-test-${randomUUID()}@example.com`,
     });
-    createdUserIds.push(user.id);
+    expect(user.ok).toBe(true);
+    if (!user.ok) return;
+    createdUserIds.push(user.data.id);
 
     const res = await saveOnboardingAddress({
-      userId: user.id,
+      userId: user.data.id,
       privacyAcknowledged: true,
       address: {
         label: "Home",
@@ -80,5 +81,73 @@ describe("FR-001, FR-004, R39 onboarding persistence", () => {
     if (!res.ok) {
       expect(res.error).toBe(EMPTY_ZONES_MESSAGE);
     }
+  });
+
+  it("SEC-03 R30 does not rebind an existing email to a different supabaseUid", async () => {
+    const email = `conflict-${randomUUID()}@example.com`;
+    const originalUid = randomUUID();
+
+    const first = await upsertEmailUser({ supabaseUid: originalUid, email });
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    createdUserIds.push(first.data.id);
+
+    const second = await upsertEmailUser({ supabaseUid: randomUUID(), email });
+    expect(second.ok).toBe(false);
+    if (!second.ok) {
+      expect(second.reason).toBe("identity_conflict");
+    }
+
+    const row = await db.user.findUnique({
+      where: { email },
+      select: { supabaseUid: true },
+    });
+    expect(row?.supabaseUid).toBe(originalUid);
+  });
+
+  it("FR-049 R39 persists privacy acknowledgement and marketing consent timestamps", async () => {
+    const created = await upsertEmailUser({
+      supabaseUid: randomUUID(),
+      email: `consent-${randomUUID()}@example.com`,
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    createdUserIds.push(created.data.id);
+
+    const ack = await acknowledgePrivacy({ userId: created.data.id });
+    expect(ack.ok).toBe(true);
+
+    const optedIn = await saveMarketingChoice({
+      userId: created.data.id,
+      privacyAcknowledged: true,
+      marketingOptIn: true,
+    });
+    expect(optedIn.ok).toBe(true);
+
+    const row = await db.user.findUnique({
+      where: { id: created.data.id },
+      select: { privacyAcknowledgedAt: true, marketingConsentAt: true },
+    });
+    expect(row?.privacyAcknowledgedAt).not.toBeNull();
+    expect(row?.marketingConsentAt).not.toBeNull();
+  });
+
+  it("FR-004 persists onboarding completion in the database", async () => {
+    const created = await upsertEmailUser({
+      supabaseUid: randomUUID(),
+      email: `complete-${randomUUID()}@example.com`,
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    createdUserIds.push(created.data.id);
+
+    const result = await completeOnboarding({ userId: created.data.id });
+    expect(result.ok).toBe(true);
+
+    const row = await db.user.findUnique({
+      where: { id: created.data.id },
+      select: { onboardingCompletedAt: true },
+    });
+    expect(row?.onboardingCompletedAt).not.toBeNull();
   });
 });

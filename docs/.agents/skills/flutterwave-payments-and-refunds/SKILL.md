@@ -5,7 +5,7 @@ description: Use for any code that calls Flutterwave for a charge, handles a web
 
 # Flutterwave Payments and Refunds
 
-This skill teaches the verification order for payments and refunds. The laws live in AGENTS.md (R6, R8 to R10, R22, R26, R27), security.md (SEC-11 to SEC-14), money-and-billing.md (MON-11 to MON-19), and PRD FR-024, FR-028, FR-042, FR-059.
+This skill teaches the verification order for payments and refunds. The laws live in AGENTS.md (R6, R8 to R10, R22, R26, R27, R50), security.md (SEC-11 to SEC-14, SEC-31), money-and-billing.md (MON-11 to MON-19, MON-27, MON-30), and PRD FR-024, FR-028, FR-042, FR-059. The pass notes apply only to Phase 2 under FR-065 to FR-076.
 
 ## Steps
 
@@ -29,6 +29,12 @@ This skill teaches the verification order for payments and refunds. The laws liv
 5. Check for a duplicate. If a refund row already exists for this decision, return it. Do not call Flutterwave again (MON-17).
 6. Call Flutterwave. Send the refund request for the transaction. Store the returned refund ID.
 7. Write the rows in one transaction. Insert the `Refund`, update the Payment status (PARTIALLY or FULLY refunded), write the `AuditLog`, and link the decision with `refundId` (R27, MON-17).
+
+### Membership Pass (Phase 2 pilot only)
+
+- A pass refund uses the same refund function and requires an admin decision. Apply only the counsel-approved policy. A pass is not refunded by default (FR-075, MON-30).
+- Never add a payment-plan, stored-card, token, mandate, or recurring charge path for a pass (R50, R36, MON-27).
+- Confirm a pass only after the reference and kobo amount match, exactly as for an order (FR-065, R8).
 
 ## Code skeleton
 

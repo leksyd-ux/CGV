@@ -1,5 +1,5 @@
 {
-  "$description": "Design tokens for the Household Food and Pantry Web App. Version 1.1, draft for owner approval (PLACEHOLDER(brand-approval)). Source: design-tokens.css. Brand: beige surfaces, yellow accent. Type: Fraunces (headings), Nunito Sans (body).",
+  "$description": "Design tokens for the Household Food and Pantry Web App. Version 1.1, owner-approved 2026-12-12. Source: design-tokens.css. Brand: beige surfaces, yellow accent. Type: Fraunces (headings), Nunito Sans (body).",
   "version": "1.1",
   "color": {
     "primitive": {

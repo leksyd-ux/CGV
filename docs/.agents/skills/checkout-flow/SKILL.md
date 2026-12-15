@@ -5,7 +5,7 @@ description: Use for any change to the cart, checkout, holds, order creation, su
 
 # Checkout Flow
 
-This skill teaches the checkout sequence from cart to held order. The laws live in AGENTS.md (R2, R4 to R7, R11 to R14, R17), money-and-billing.md (MON-04 to MON-11, MON-22 to MON-24), database-schema.md (DB-10, DB-23), and PRD FR-011 to FR-013, FR-022 to FR-029.
+This skill teaches the checkout sequence from cart to held order. The laws live in AGENTS.md (R2, R4 to R7, R11 to R14, R17, R50 to R53), money-and-billing.md (MON-04 to MON-11, MON-22 to MON-31), database-schema.md (DB-10, DB-23 to DB-26), and PRD FR-011 to FR-013, FR-022 to FR-029. The Membership Pass branch applies only to Phase 2 under FR-065 to FR-076.
 
 ## Steps
 
@@ -22,6 +22,16 @@ This skill teaches the checkout sequence from cart to held order. The laws live 
 11. Hand off the payment. For card, bank, USSD, or bank account, create one Flutterwave charge for the whole order (MON-11, R6). Pass the amount in kobo and a unique transaction reference. Return the payment link.
 12. Confirm the order later. The order moves to CONFIRMED only through the webhook path (`flutterwave-payments-and-refunds`) or, for COD, after the COD accept action (R8, FR-028).
 13. Release expired holds. A scheduled job returns expired PENDING_PAYMENT orders to EXPIRED and frees their reserved capacity (MON-24, `background-jobs`).
+
+## Pass purchase branch (Phase 2 pilot only)
+
+A Membership Pass uses the normal checkout but skips delivery. Build this branch only under FR-065 to FR-076 after the owner approves the PRD v0.4 addendum.
+
+1. Create one Order with no sub-orders and one Payment (MON-27, R50). Never store a card, token, or mandate and never create a recurring charge.
+2. Skip the delivery-window, capacity, delivery-fee, free-delivery, and COD steps. A pass has no delivery.
+3. Create the pass only after the same server-side verification as step 12: the Flutterwave reference and kobo amount must match (FR-065, R8, MON-27).
+4. Set `MembershipPass.startsAt` at confirmation. Reject a second purchase while the user already holds an ACTIVE pass, inside a transaction that locks the user row (FR-076, DB-26).
+5. Check pass status and remaining drops on the server for every later use. The client never sends status, drop count, or price tier (R51, SEC-31).
 
 ## Code skeleton
 
@@ -57,6 +67,9 @@ export async function placeOrder(ctx: CustomerCtx, input: CheckoutInput): Promis
 - Confirming an order from the browser redirect (R8).
 - Changing a price after the order exists, which breaks DB-23.
 - Holding stock with no reserve field. The PRD has no `reservedStock` field, so the hold can only be a check at checkout plus a re-check at confirmation. Stop and ask (AGENTS 7) before inventing a field.
+- Creating sub-orders, delivery windows, or a delivery fee for a pass purchase (MON-27, R50).
+- Storing a card, token, or mandate for a pass, or creating a recurring charge (R50, R36).
+- Letting the client decide pass status, remaining drops, or price tier (R51, SEC-31).
 
 ## Verify before done
 
@@ -66,5 +79,6 @@ export async function placeOrder(ctx: CustomerCtx, input: CheckoutInput): Promis
 - [ ] One Flutterwave charge covers the whole order.
 - [ ] The order is created as PENDING_PAYMENT with a 15-minute hold.
 - [ ] Expired carts and expired holds are handled.
+- [ ] A pass purchase creates one Order with no sub-orders, one Payment, and no stored card (Phase 2 only).
 
 Tests to write: a test that a client-sent price is ignored, a test that a cooked order under the minimum fails, a test that COD is refused on a mixed order, a test that WET and DRY items land in separate sub-orders, a test that an expired cart is rejected, and a test that the hold expiry sets the order to EXPIRED.
