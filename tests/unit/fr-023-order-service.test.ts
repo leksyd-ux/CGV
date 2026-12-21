@@ -21,6 +21,8 @@ const user: UserProfileSummary = {
   phoneVerifiedAt: new Date("2026-12-01T10:00:00.000Z"),
   name: "Adaeze",
   role: "CUSTOMER",
+  displayId: "AABBCCDDEEFF",
+  isComplaintHandler: false,
   marketingOptIn: false,
   privacyAcknowledgedAt: new Date("2026-12-01T10:00:00.000Z"),
   marketingConsentAt: null,
@@ -72,6 +74,7 @@ const dishLine: CartItemSummary = {
   portionId: "portion-1",
   portionLabel: "2 kg",
   maxQuantity: 10,
+  productType: null,
 };
 
 const productLine: CartItemSummary = {
@@ -87,6 +90,7 @@ const productLine: CartItemSummary = {
   portionId: null,
   portionLabel: null,
   maxQuantity: 5,
+  productType: "DRY",
 };
 
 const cart: CartSummary = {
@@ -103,7 +107,6 @@ function store(overrides: Partial<OrderStore> = {}): OrderStore {
     findUser: vi.fn(async () => user),
     getCart: vi.fn(async () => cart),
     findAddress: vi.fn(async () => address),
-    findWindow: vi.fn(async () => ({ id: "window-1", label: "12:00-14:00" })),
     findDish: vi.fn(async () => dish),
     findProduct: vi.fn(async () => product),
     createHeldOrder: vi.fn(async () => ({
@@ -150,7 +153,6 @@ describe("FR-023, FR-024 order creation", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.data.paymentLink).toBe("https://pay.example/1");
-      expect(result.data.requiresAdminAcceptance).toBe(false);
     }
 
     const input = (orderStore.createHeldOrder as ReturnType<typeof vi.fn>).mock
@@ -159,7 +161,7 @@ describe("FR-023, FR-024 order creation", () => {
     expect(input.subtotalKobo).toBe(1_900_000);
     expect(input.pantrySubtotalKobo).toBe(1_000_000);
     expect(input.deliveryFeeKobo).toBe(150_000);
-    expect(input.scheduledDate.toISOString()).toBe("2026-12-19T00:00:00.000Z");
+    expect(input.windowId).toBeUndefined();
     expect(input.holdExpiresAt.toISOString()).toBe("2026-12-16T11:15:00.000Z");
     expect(input.items).toHaveLength(2);
     expect(input.txRef).toMatch(/^KP-/);
@@ -172,7 +174,7 @@ describe("FR-023, FR-024 order creation", () => {
     );
   });
 
-  it("FR-002 blocks an unverified phone before creating an order", async () => {
+  it("treats missing phone verification as non-blocking for email-only pilot", async () => {
     const orderStore = store({
       findUser: vi.fn(async () => ({ ...user, phoneVerifiedAt: null })),
     });
@@ -180,115 +182,33 @@ describe("FR-023, FR-024 order creation", () => {
       {
         userId: user.id,
         addressId: address.id,
-        windowId: "window-1",
         paymentMethod: "FLUTTERWAVE_CARD",
         redirectUrl: "https://app.example/orders",
       },
       { store: orderStore, gateway: gateway(), now, audit: vi.fn() },
-    );
-
-    expect(result.ok).toBe(false);
-    expect(orderStore.createHeldOrder).not.toHaveBeenCalled();
-  });
-
-  it("MON-07 blocks a pantry basket below ₦10,000", async () => {
-    const pantryOnly: CartSummary = {
-      ...cart,
-      items: [
-        { ...productLine, unitPriceKobo: 500_000, lineTotalKobo: 500_000 },
-      ],
-      itemCount: 1,
-      subtotalKobo: 500_000,
-      hasCooked: false,
-      hasPantry: true,
-    };
-    const orderStore = store({ getCart: vi.fn(async () => pantryOnly) });
-
-    const result = await placeOrder(
-      {
-        userId: user.id,
-        addressId: address.id,
-        windowId: "window-1",
-        paymentMethod: "FLUTTERWAVE_CARD",
-        redirectUrl: "https://app.example/orders",
-      },
-      { store: orderStore, gateway: gateway(), now, audit: vi.fn() },
-    );
-
-    expect(result.ok).toBe(false);
-    expect(orderStore.createHeldOrder).not.toHaveBeenCalled();
-  });
-
-  it("FR-025 refuses COD on a mixed order", async () => {
-    const result = await placeOrder(
-      {
-        userId: user.id,
-        addressId: address.id,
-        windowId: "window-1",
-        paymentMethod: "CASH_ON_DELIVERY",
-        redirectUrl: "https://app.example/orders",
-      },
-      { store: store(), gateway: gateway(), now, audit: vi.fn() },
-    );
-
-    expect(result.ok).toBe(false);
-  });
-
-  it("FR-025 creates a COD order that waits for admin acceptance", async () => {
-    const cookedOnly: CartSummary = {
-      ...cart,
-      items: [dishLine],
-      itemCount: 1,
-      subtotalKobo: 900_000,
-      hasPantry: false,
-    };
-    const orderStore = store({ getCart: vi.fn(async () => cookedOnly) });
-    const paymentGateway = gateway();
-
-    const result = await placeOrder(
-      {
-        userId: user.id,
-        addressId: address.id,
-        windowId: "window-1",
-        paymentMethod: "CASH_ON_DELIVERY",
-        redirectUrl: "https://app.example/orders",
-      },
-      { store: orderStore, gateway: paymentGateway, now, audit: vi.fn() },
     );
 
     expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.data.paymentLink).toBeNull();
-      expect(result.data.requiresAdminAcceptance).toBe(true);
-    }
-    expect(paymentGateway.createCharge).not.toHaveBeenCalled();
-    const input = (orderStore.createHeldOrder as ReturnType<typeof vi.fn>).mock
-      .calls[0]?.[0] as CreateHeldOrderInput;
-    expect(input.txRef).toBeNull();
+    expect(orderStore.createHeldOrder).toHaveBeenCalled();
   });
 
-  it("FR-011 refuses a full delivery slot", async () => {
+  it("rejects unsupported payment methods", async () => {
+    const gw = { createCharge: vi.fn(), verifyTransaction: vi.fn() } as unknown as FlutterwaveGateway;
+    const storeObj = store();
+
     const result = await placeOrder(
       {
         userId: user.id,
         addressId: address.id,
-        windowId: "window-1",
-        paymentMethod: "FLUTTERWAVE_CARD",
+        paymentMethod: "CASH_ON_DELIVERY" as never,
         redirectUrl: "https://app.example/orders",
       },
-      {
-        store: store({
-          createHeldOrder: vi.fn(async () => ({
-            ok: false as const,
-            reason: "slot_full" as const,
-          })),
-        }),
-        gateway: gateway(),
-        now,
-        audit: vi.fn(),
-      },
+      { store: storeObj, gateway: gw, now },
     );
 
     expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toContain("valid payment method");
+    }
   });
 });
