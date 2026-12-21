@@ -431,3 +431,76 @@ answers supersede the matching unresolved conflicts recorded on 2026-12-12.
 - Remaining workstreams still to schedule: tag review/assignment, capacity calendar, staff directory/audit filters, claims/refunds, rider/dispatch, notifications and privacy requests.
 
 - Seeded two launch zones (`Lagos Mainland`, `Lagos Island`) and all 20 Lagos Local Government Areas for address selection. Zone fees in `prisma/seed-areas.mjs` are `PLACEHOLDER(Q13)` values to replace in Admin -> Delivery.
+
+## Simpler Auth and Delivery (owner-approved 2026-12-15)
+
+- Phone number is ordinary contact data. Removed the phone-verification gate from checkout/order creation, onboarding and account settings; phone is editable from `/account`. `/verify-phone` now redirects to `/account`.
+- Delivery is a normal address -> checkout -> deliver flow. Removed delivery-day cutoffs, two-hour slot selection, slot capacity blocking and the admin capacity UI. Zones, LGAs and zone fees remain.
+- Migration `20261215030000_make_delivery_window_optional` makes `SubOrder.windowId` and `SubOrder.scheduledDate` nullable so new orders do not require a slot; legacy order window data is retained.
+
+## Checkout Simplification (owner-approved 2026-12-15)
+
+- One overall order minimum of ₦4,500 (default one-bowl minimum) replaces separate Kitchen and Pantry minimums. Both services count toward the overall minimum.
+- Delivery fee is always the chosen zone fee and is added at checkout; the free-delivery threshold is no longer applied.
+- Cart access is limited to the dashboard; Kitchen/Pantry and other customer pages no longer render the cart bar or an account-menu Cart link.
+- Order creation uses a single nested transaction with a 30-second timeout to avoid Supabase pooler transaction timeouts.
+
+## Email Delivery Provider (owner choice MAIL-01, 2026-12-20)
+
+- Resend is the chosen email delivery provider for app-side transactional email.
+- Supabase Auth remains the only auth system. Email confirmation, recovery and
+  password-reset messages stay owned by Supabase; Resend SMTP credentials are
+  configured in Supabase Auth for branded delivery. No custom token or OTP
+  sender is added to the app (R32).
+- App-side Resend use is limited to transactional notifications behind the
+  notifications module. FR-046 (order confirmation and receipt email) remains
+  a Phase 2 Should item; pulling it into Phase 1 needs separate explicit scope
+  approval.
+- No npm dependency was added. Delivery uses Resend SMTP for Supabase Auth and
+  the Resend REST API through `fetch` for app-side notifications.
+
+## Mail Flow Implementation (MAIL-01, owner-approved 2026-12-20)
+
+- Local Supabase Auth now requires email confirmation and uses Resend SMTP via
+  `RESEND_API_KEY` and `RESEND_FROM_EMAIL` from `.env.local`.
+- The verification email uses `supabase/templates/confirmation.html` with the
+  subject "Verify your email".
+- A successful email verification queues one `WELCOME_SIGNUP` notification with
+  deterministic idempotency key `WELCOME_SIGNUP:<supabaseUid>:EMAIL:v1`.
+- The scheduled job sends queued email notifications through Resend REST using
+  `fetch`. Failed sends retry up to three times, then write an audit entry.
+
+## Open question Q-NEW-EMAIL-GATE (2026-12-20)
+
+- Owner asked whether an unverified user may enter the dashboard but be kept
+  there until email verification, and whether ordering must also be blocked.
+- PRD v0.3 FR-001 delegates email verification to Supabase Auth. FR-002 requires
+  a verified Nigerian phone number before purchase completion. The PRD does not
+  define an app-level dashboard lock or order block for unverified email.
+- Options: (1) enable hosted Supabase Confirm email only, so unverified users do
+  not receive a session; (2) add a dashboard banner plus server-side order block
+  for unverified email, which requires a PRD change; (3) leave app behavior as-is.
+- Resolved 2026-12-20: owner revised option (2) to order-only locking. FR-001
+  requires the server-side order block for unverified email; customer screens,
+  including the dashboard, remain usable. Supabase Confirm email remains the
+  source of `email_confirmed_at`; no custom email token, OTP table, or sender was
+  added.
+
+## Complaint Flow and Summary Agent Decisions (2026-12-21)
+
+All entries below were **approved by product owner** on 2026-12-21:
+
+| ID | Decision | Date | Status |
+|---|---|---|---|
+| D-C1 | Customers only submit a complaint. A super admin or designated admin answers it. | 2026-12-21 | Approved by product owner |
+| D-C2 | Admin claims a complaint within 24 hours of submission (K9a). | 2026-12-21 | Approved by product owner |
+| D-C3 | Customer receives a decision within 3 to 5 business days (K9b). | 2026-12-21 | Approved by product owner |
+| D-C4 | Customer sees only: the Customer ID, the complaint reference, a status label, and, after a decision, the admin's written reason. | 2026-12-21 | Approved by product owner |
+| D-C5 | Status labels: "Under review" for SUBMITTED, ASSESSED, IN_REVIEW, MORE_EVIDENCE_REQUESTED. "Approved" for APPROVED and PARTIALLY_APPROVED. "Rejected" for REJECTED. CLOSED shows "Approved" or "Rejected" from the final decision. | 2026-12-21 | Approved by product owner |
+| D-C6 | The AI summary runs only when `AI_COMPLAINTS_ENABLED=true`. It is off by default. Turning it on needs Q28 answered in writing (AIP-29). | 2026-12-21 | Approved by product owner |
+| D-C7 | Customer ID is a random display ID, never the database UUID (SEC-16). | 2026-12-21 | Approved by product owner |
+| D-C8 | Designated admin is a flag on the admin account, granted only by a super admin (same pattern as FR-043). | 2026-12-21 | Approved by product owner |
+
+- **Q24 (complaint reviewers and hours):** `PLACEHOLDER(Q24)` — pending confirmation of named reviewers and daily review hours.
+- **Q28 (cross-border AI transfer under NDPA 2023):** `PLACEHOLDER(Q28)` — not yet approved in writing. `AI_COMPLAINTS_ENABLED` remains off (`AIP-29`).
+- **Q33 (public holidays for business-day deadlines):** `PLACEHOLDER(Q33)` — pending official holiday list configuration.
