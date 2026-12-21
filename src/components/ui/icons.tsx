@@ -123,3 +123,41 @@ export function ClockIcon({ className = "" }: IconProps) {
     </svg>
   );
 }
+
+export function ArrowLeftIcon({ className = "" }: IconProps) {
+  return (
+    <svg {...BASE_PROPS} className={className}>
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  );
+}
+
+export function TrashIcon({ className = "" }: IconProps) {
+  return (
+    <svg {...BASE_PROPS} className={className}>
+      <path d="M4 7h16" />
+      <path d="M9 7V4h6v3" />
+      <path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" />
+      <path d="M10 11v6M14 11v6" />
+    </svg>
+  );
+}
+
+export function CartIcon({ className = "" }: IconProps) {
+  return (
+    <svg {...BASE_PROPS} className={className} width="24" height="24">
+      <circle cx="9" cy="20" r="1.5" />
+      <circle cx="18" cy="20" r="1.5" />
+      <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.8a1 1 0 0 0 1-.8L21 8H6" />
+    </svg>
+  );
+}
+
+export function ReceiptIcon({ className = "" }: IconProps) {
+  return (
+    <svg {...BASE_PROPS} className={className}>
+      <path d="M5 4h14v17l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V4Z" />
+      <path d="M9 9h6M9 13h4" />
+    </svg>
+  );
+}

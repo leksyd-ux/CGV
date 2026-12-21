@@ -12,6 +12,7 @@ type ProductCardProps = {
   pending: boolean;
   justAdded?: boolean;
   onAdd: (productId: string) => void;
+  layout?: "grid" | "list";
 };
 
 export function ProductCard({
@@ -19,14 +20,26 @@ export function ProductCard({
   pending,
   justAdded = false,
   onAdd,
+  layout = "grid",
 }: ProductCardProps) {
   const isOutOfStock = product.stockQuantity < 1;
   const isLowStock =
     !isOutOfStock && product.stockQuantity <= product.lowStockThreshold;
 
+  const list = layout === "list";
+
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-large border border-outline-variant bg-surface shadow-level-1 transition-shadow duration-200 hover:shadow-level-2 motion-reduce:transition-none">
-      <div className="aspect-[4/3] w-full overflow-hidden bg-surface-variant">
+    <article
+      id={`product-${product.id}`}
+      className={`group flex h-full min-w-0 scroll-mt-24 overflow-hidden rounded-large border border-outline-variant bg-surface shadow-level-1 transition-shadow duration-200 hover:shadow-level-2 motion-reduce:transition-none ${
+        list ? "flex-col sm:flex-row" : "flex-col"
+      }`}
+    >
+      <div
+        className={`overflow-hidden bg-surface-variant ${
+          list ? "aspect-[4/3] w-full sm:w-56 sm:shrink-0" : "aspect-[4/3] w-full"
+        }`}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element -- Admin-supplied product image URLs are remote. */}
         <img
           src={product.imageUrl}
@@ -36,7 +49,7 @@ export function ProductCard({
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-small-spacing p-base-spacing">
+      <div className="flex flex-1 flex-col gap-base-spacing p-large-spacing">
         <div className="flex min-w-0 flex-col gap-extra-small-spacing">
           <Text variant="label-small" tone="muted">
             {product.brand}
@@ -45,8 +58,8 @@ export function ProductCard({
             {product.name}
           </Heading>
           <Text variant="body-small" tone="muted">
-            {product.sizeLabel} · {product.isImported ? "Imported" : "Local"} ·{" "}
-            {product.origin}
+            {product.sizeLabel} · {product.productType} ·{" "}
+            {product.isImported ? "Imported" : "Local"} · {product.origin}
           </Text>
         </div>
 
@@ -58,19 +71,30 @@ export function ProductCard({
           </Text>
         ) : null}
 
-        <div className="mt-auto flex flex-col gap-small-spacing">
-          <Text variant="label-large">
-            {formatKoboAsNaira(product.priceKobo)}
-          </Text>
-          <Text variant="body-small" tone={isOutOfStock ? "error" : "muted"}>
-            {isOutOfStock
-              ? "Out of stock"
-              : isLowStock
-                ? `Only ${product.stockQuantity} left`
-                : "In stock"}
-          </Text>
+        <div className="mt-auto flex flex-col gap-base-spacing border-t border-outline-variant pt-base-spacing">
+          <div className="flex items-center justify-between gap-small-spacing">
+            <Text variant="price-small">
+              {formatKoboAsNaira(product.priceKobo)}
+            </Text>
+            <span
+              className={`inline-flex items-center rounded-full px-medium-spacing py-extra-small-spacing font-body text-label-small ${
+                isOutOfStock
+                  ? "bg-error-container text-on-error-container"
+                  : isLowStock
+                    ? "bg-primary-container text-on-primary-container"
+                    : "bg-success-container text-success"
+              }`}
+            >
+              {isOutOfStock
+                ? "Out of stock"
+                : isLowStock
+                  ? `Only ${product.stockQuantity} left`
+                  : "In stock"}
+            </span>
+          </div>
           <Button
             type="button"
+            className={list ? "w-full sm:w-auto sm:self-start" : "w-full"}
             onClick={() => onAdd(product.id)}
             disabled={pending || isOutOfStock}
           >
