@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import type { Address, DeliveryZone, Role, User } from "@prisma/client";
 import { db } from "@/server/db/client";
 import { logger } from "@/server/logger";
@@ -11,6 +12,8 @@ export type UserProfileSummary = Pick<
   | "phoneVerifiedAt"
   | "name"
   | "role"
+  | "displayId"
+  | "isComplaintHandler"
   | "marketingOptIn"
   | "privacyAcknowledgedAt"
   | "marketingConsentAt"
@@ -26,6 +29,8 @@ const userProfileSelect = {
   phoneVerifiedAt: true,
   name: true,
   role: true,
+  displayId: true,
+  isComplaintHandler: true,
   marketingOptIn: true,
   privacyAcknowledgedAt: true,
   marketingConsentAt: true,
@@ -75,9 +80,7 @@ export async function countSuperAdmins(): Promise<number> {
  */
 export async function promoteFirstOwner(
   userId: string,
-): Promise<
-  { promoted: true; previousRole: Role } | { promoted: false }
-> {
+): Promise<{ promoted: true; previousRole: Role } | { promoted: false }> {
   return db.$transaction(
     async (tx) => {
       const existingOwner = await tx.user.count({
@@ -108,9 +111,7 @@ export async function promoteFirstOwner(
 export async function updateUserRole(
   userId: string,
   role: Role,
-): Promise<
-  { ok: true; previousRole: Role } | { ok: false }
-> {
+): Promise<{ ok: true; previousRole: Role } | { ok: false }> {
   return db.$transaction(async (tx) => {
     const user = await tx.user.findFirst({
       where: { id: userId, deletedAt: null },
@@ -168,6 +169,7 @@ export async function upsertEmailUser(input: {
         supabaseUid: input.supabaseUid,
         email: input.email,
         role: "CUSTOMER",
+        displayId: randomBytes(6).toString("hex").toUpperCase(),
         marketingOptIn: false,
       },
       select: userProfileSelect,
@@ -220,6 +222,17 @@ export async function updateUserName(
   return db.user.update({
     where: { id: userId },
     data: { name },
+    select: userProfileSelect,
+  });
+}
+
+export async function updateUserPhone(
+  userId: string,
+  phone: string | null,
+): Promise<UserProfileSummary> {
+  return db.user.update({
+    where: { id: userId },
+    data: { phone },
     select: userProfileSelect,
   });
 }
@@ -285,7 +298,7 @@ export async function createUserAddress(input: {
   areaId?: string;
   street: string;
   landmark?: string;
-  phone: string;
+  phone?: string;
   zoneId: string;
 }): Promise<Address> {
   const existingCount = await db.address.count({
@@ -299,7 +312,7 @@ export async function createUserAddress(input: {
       areaId: input.areaId || null,
       street: input.street,
       landmark: input.landmark || null,
-      phone: input.phone,
+      phone: input.phone ?? "",
       zoneId: input.zoneId,
       isDefault: existingCount === 0,
     },
