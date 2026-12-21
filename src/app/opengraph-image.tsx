@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { getBrandLogoDataUri } from "@/server/brand-logo";
 
 export const alt = "K&P - Homemade meals and pantry goods for Lagos households";
 export const size = {
@@ -7,71 +8,68 @@ export const size = {
 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const logoSrc = await getBrandLogoDataUri();
+
   return new ImageResponse(
     <div
       style={{
         width: "100%",
         height: "100%",
         display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
         background: "#FBF8F1",
         color: "#1F1A12",
-        padding: "56px 64px",
+        padding: "56px 72px",
         fontFamily: "Georgia, serif",
         position: "relative",
+        overflow: "hidden",
       }}
     >
       <div
         style={{
           position: "absolute",
-          right: -80,
-          top: -80,
-          width: 360,
-          height: 360,
+          right: -90,
+          top: -90,
+          width: 380,
+          height: 380,
           borderRadius: 999,
           background: "#F5C518",
-          opacity: 0.35,
+          opacity: 0.22,
           display: "flex",
         }}
       />
       <div
         style={{
           position: "absolute",
-          right: 120,
-          bottom: -120,
-          width: 320,
-          height: 320,
+          right: 110,
+          bottom: -140,
+          width: 340,
+          height: 340,
           borderRadius: 999,
           border: "2px solid #E0D1B3",
           display: "flex",
         }}
       />
+
       <div
         style={{
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          width: "100%",
+          width: "66%",
           height: "100%",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 16,
-              background: "#F5C518",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 34,
-              fontWeight: 700,
-              color: "#1F1A12",
-            }}
-          >
-            K&amp;P
-          </div>
+          <img
+            src={logoSrc}
+            alt=""
+            width={64}
+            height={66}
+            style={{ width: 64, height: 66, objectFit: "contain" }}
+          />
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div
               style={{
@@ -97,25 +95,23 @@ export default function OpenGraphImage() {
           </div>
         </div>
 
-        <div
-          style={{ display: "flex", flexDirection: "column", maxWidth: 860 }}
-        >
+        <div style={{ display: "flex", flexDirection: "column" }}>
           <div
             style={{
-              fontSize: 24,
+              fontSize: 22,
               fontFamily: "Arial, sans-serif",
               color: "#735D40",
               letterSpacing: "0.12em",
               textTransform: "uppercase",
-              marginBottom: 20,
+              marginBottom: 18,
             }}
           >
             Lagos · Kitchen &amp; Pantry
           </div>
           <div
             style={{
-              fontSize: 78,
-              lineHeight: 0.95,
+              fontSize: 74,
+              lineHeight: 0.96,
               letterSpacing: "-0.04em",
               fontWeight: 700,
               display: "flex",
@@ -127,12 +123,12 @@ export default function OpenGraphImage() {
           </div>
           <div
             style={{
-              marginTop: 28,
-              fontSize: 28,
+              marginTop: 24,
+              fontSize: 26,
               lineHeight: 1.4,
               fontFamily: "Arial, sans-serif",
               color: "#5A4F41",
-              maxWidth: 760,
+              maxWidth: 680,
             }}
           >
             Homemade cooked meals alongside curated pantry goods, delivered on
@@ -169,6 +165,29 @@ export default function OpenGraphImage() {
             The Pantry
           </div>
         </div>
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: 320,
+          height: 320,
+          borderRadius: 48,
+          background: "#FBF8F1",
+          border: "2px solid #E0D1B3",
+          padding: 24,
+          boxShadow: "0 18px 40px rgba(31, 26, 18, 0.08)",
+        }}
+      >
+        <img
+          src={logoSrc}
+          alt=""
+          width={264}
+          height={273}
+          style={{ width: 264, height: 273, objectFit: "contain" }}
+        />
       </div>
     </div>,
     { ...size },

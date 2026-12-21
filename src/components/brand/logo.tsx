@@ -1,13 +1,18 @@
+import Image from "next/image";
 import Link from "next/link";
 
 type LogoProps = {
   href?: string | null;
   showWordmark?: boolean;
+  size?: "default" | "compact";
   className?: string;
 };
 
 const LAYOUT_CLASSES =
-  "inline-flex min-h-[44px] min-w-[44px] items-center gap-medium-spacing rounded-medium px-extra-small-spacing";
+  "inline-flex min-h-[44px] min-w-[44px] items-center gap-small-spacing rounded-medium px-extra-small-spacing";
+
+const COMPACT_LAYOUT_CLASSES =
+  "inline-flex min-h-[44px] min-w-[44px] items-center gap-small-spacing rounded-medium px-extra-small-spacing";
 
 const LINK_CLASSES =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -15,20 +20,34 @@ const LINK_CLASSES =
 export function Logo({
   href = "/",
   showWordmark = true,
+  size = "default",
   className = "",
 }: LogoProps) {
+  const isCompact = size === "compact";
+  const layoutClasses = isCompact ? COMPACT_LAYOUT_CLASSES : LAYOUT_CLASSES;
   const content = (
     <>
       <span
-        aria-hidden="true"
-        className="relative inline-flex h-10 w-10 items-center justify-center rounded-medium bg-primary text-on-primary shadow-level-1"
+        className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-medium ${
+          isCompact ? "h-10 w-10" : "h-11 w-11"
+        }`}
       >
-        <span className="font-display text-label-large">K&amp;P</span>
-        <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-background bg-secondary" />
+        <Image
+          src="/logo.png"
+          alt={showWordmark ? "" : "K&P - Kitchen & Pantry"}
+          width={145}
+          height={150}
+          priority
+          className="h-full w-full object-contain"
+        />
       </span>
       {showWordmark ? (
         <span className="flex flex-col">
-          <span className="font-display text-title-medium text-on-surface">
+          <span
+            className={`font-display text-on-surface ${
+              isCompact ? "text-title-small" : "text-title-medium"
+            }`}
+          >
             K&amp;P
           </span>
           <span className="font-body text-label-small text-text-muted">
@@ -41,7 +60,7 @@ export function Logo({
 
   if (href === null) {
     return (
-      <span className={`${LAYOUT_CLASSES} ${className}`.trim()}>{content}</span>
+      <span className={`${layoutClasses} ${className}`.trim()}>{content}</span>
     );
   }
 
@@ -49,7 +68,7 @@ export function Logo({
     <Link
       href={href}
       aria-label="K&P home"
-      className={`${LAYOUT_CLASSES} ${LINK_CLASSES} ${className}`.trim()}
+      className={`${layoutClasses} ${LINK_CLASSES} ${className}`.trim()}
     >
       {content}
     </Link>

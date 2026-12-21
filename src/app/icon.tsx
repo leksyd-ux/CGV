@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { getBrandLogoDataUri } from "@/server/brand-logo";
 
 export const size = {
   width: 64,
@@ -6,7 +7,9 @@ export const size = {
 };
 export const contentType = "image/png";
 
-export default function Icon() {
+export default async function Icon() {
+  const logoSrc = await getBrandLogoDataUri();
+
   return new ImageResponse(
     <div
       style={{
@@ -15,16 +18,18 @@ export default function Icon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#F5C518",
-        color: "#1F1A12",
-        borderRadius: 18,
-        fontSize: 28,
-        fontWeight: 700,
-        fontFamily: "Georgia, serif",
-        letterSpacing: "-0.04em",
+        background: "#FBF8F1",
+        borderRadius: 14,
+        overflow: "hidden",
       }}
     >
-      K&amp;P
+      <img
+        src={logoSrc}
+        alt=""
+        width={64}
+        height={64}
+        style={{ width: "100%", height: "100%", objectFit: "contain" }}
+      />
     </div>,
     {
       ...size,

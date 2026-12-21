@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { getBrandLogoDataUri } from "@/server/brand-logo";
 
 export const size = {
   width: 180,
@@ -6,7 +7,9 @@ export const size = {
 };
 export const contentType = "image/png";
 
-export default function AppleIcon() {
+export default async function AppleIcon() {
+  const logoSrc = await getBrandLogoDataUri();
+
   return new ImageResponse(
     <div
       style={{
@@ -15,36 +18,16 @@ export default function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#F5C518",
-        color: "#1F1A12",
-        borderRadius: 44,
-        position: "relative",
+        background: "#FBF8F1",
+        padding: 12,
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          fontSize: 72,
-          fontWeight: 700,
-          fontFamily: "Georgia, serif",
-          letterSpacing: "-0.05em",
-          marginTop: -4,
-        }}
-      >
-        K&amp;P
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          right: 28,
-          top: 28,
-          width: 24,
-          height: 24,
-          borderRadius: 999,
-          background: "#735D40",
-          border: "5px solid #FBF8F1",
-          display: "flex",
-        }}
+      <img
+        src={logoSrc}
+        alt=""
+        width={156}
+        height={156}
+        style={{ width: "100%", height: "100%", objectFit: "contain" }}
       />
     </div>,
     {
