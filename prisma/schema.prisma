@@ -121,6 +121,8 @@ model User {
   name                  String?   @db.VarChar(100)
   email                 String?   @unique @db.VarChar(255)
   role                  Role      @default(CUSTOMER)
+  displayId             String    @unique @db.VarChar(12)
+  isComplaintHandler    Boolean   @default(false)
   marketingOptIn        Boolean   @default(false)
   privacyAcknowledgedAt DateTime?
   marketingConsentAt    DateTime?
@@ -140,6 +142,7 @@ model User {
   foodIncidents  FoodIncident[]
   customerClaims RefundClaim[]   @relation("ClaimCustomer")
   decidedClaims  RefundClaim[]   @relation("ClaimDecider")
+  handledClaims  RefundClaim[]   @relation("ClaimHandler")
   claimDecisions ClaimDecision[]
   feedback       ClaimFeedback[]
 
@@ -410,15 +413,15 @@ model SubOrder {
   orderId       String         @db.Uuid
   type          SubOrderType
   status        SubOrderStatus @default(PENDING)
-  windowId      String         @db.Uuid
-  scheduledDate DateTime       @db.Date
+  windowId      String?        @db.Uuid
+  scheduledDate DateTime?      @db.Date
   subtotalKobo  Int
   notes         String?        @db.VarChar(200)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
   order       Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  window      DeliveryWindow @relation(fields: [windowId], references: [id])
+  window      DeliveryWindow? @relation(fields: [windowId], references: [id])
   items       SubOrderItem[]
   deliveryJob DeliveryJob?
   refunds     Refund[]
@@ -629,23 +632,30 @@ model RefundClaim {
   id                  String         @id @default(uuid()) @db.Uuid
   subOrderId          String         @db.Uuid
   customerId          String         @db.Uuid
+  referenceCode       String         @unique @db.VarChar(12)
   reason              RefundReason
   requestedAmountKobo Int
   status              ClaimStatus    @default(SUBMITTED)
   priority            ReviewPriority @default(NORMAL)
   submittedAt         DateTime       @default(now())
+  claimDeadlineAt     DateTime
+  responseDeadlineAt  DateTime?
+  claimedById         String?        @db.Uuid
+  claimedAt           DateTime?
   decidedAt           DateTime?
   decidedById         String?        @db.Uuid
 
   subOrder    SubOrder          @relation(fields: [subOrderId], references: [id])
   customer    User              @relation("ClaimCustomer", fields: [customerId], references: [id])
   decidedBy   User?             @relation("ClaimDecider", fields: [decidedById], references: [id])
+  claimedBy   User?             @relation("ClaimHandler", fields: [claimedById], references: [id])
   evidence    ClaimEvidence[]
   assessments ClaimAssessment[]
   decisions   ClaimDecision[]
 
   @@index([subOrderId, status])
   @@index([status, priority, submittedAt])
+  @@index([claimedById, claimDeadlineAt])
 }
 
 model ClaimEvidence {
