@@ -9,6 +9,7 @@ import {
 import {
   addDishToCart,
   addProductToCart,
+  clearCart,
   removeCartItem,
   setCartItemQuantity,
 } from "@/features/cart/service";
@@ -172,5 +173,26 @@ export async function removeCartItemAction(
       ok: false,
       error: "Could not remove this item. Please try again.",
     };
+  }
+}
+
+export async function clearCartAction(): Promise<Result<CartSummary>> {
+  const userId = await getUserId();
+  if (!userId) return { ok: false, error: "Please sign in to continue." };
+  try {
+    const result = await clearCart({ userId });
+    if (result.ok) {
+      await writeAuditBestEffort({
+        actorType: "USER",
+        actorId: userId,
+        action: "CART_CLEARED",
+        targetType: "Cart",
+        targetId: result.data.id ?? "none",
+      });
+    }
+    return result;
+  } catch (error) {
+    logFailure("clear", error);
+    return { ok: false, error: "Could not clear your cart. Please try again." };
   }
 }

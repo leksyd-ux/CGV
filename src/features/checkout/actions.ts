@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { z } from "zod";
 import { loadDeliveryAvailability } from "@/features/checkout/availability";
 import { placeOrder } from "@/features/checkout/order-service";
@@ -9,9 +10,10 @@ import type {
   DeliveryAvailability,
   PlacedOrder,
 } from "@/features/checkout/types";
+import { resolveAppOrigin } from "@/lib/app-url";
+import { isEmailVerified } from "@/lib/email-verification";
 import type { Result } from "@/lib/result";
 import { getCurrentUserSession } from "@/server/auth/session";
-import { acceptCodOrder } from "@/server/db/order-repository";
 import { logger } from "@/server/logger";
 import { createFlutterwaveGateway } from "@/server/payments/flutterwave/fetch-gateway";
 
@@ -21,18 +23,13 @@ const previewSchema = z.object({
 
 const createOrderSchema = z.object({
   addressId: z.string().uuid("Choose a delivery address."),
-  windowId: z.string().uuid("Choose a delivery slot."),
+  windowId: z.string().uuid().optional(),
   paymentMethod: z.enum([
     "FLUTTERWAVE_CARD",
     "FLUTTERWAVE_TRANSFER",
     "FLUTTERWAVE_USSD",
     "FLUTTERWAVE_BANK_ACCOUNT",
-    "CASH_ON_DELIVERY",
   ]),
-});
-
-const acceptCodSchema = z.object({
-  orderId: z.string().uuid("Choose a valid order."),
 });
 
 export async function createOrderAction(
@@ -41,6 +38,10 @@ export async function createOrderAction(
   const user = await getCurrentUserSession();
   if (!user) {
     return { ok: false, error: "Please sign in to continue." };
+  }
+  // FR-001: block order creation on the server until Supabase confirms the email.
+  if (!isEmailVerified(user.emailVerifiedAt)) {
+    return { ok: false, error: "Verify your email before placing an order." };
   }
 
   const parsed = createOrderSchema.safeParse(raw);
@@ -51,16 +52,21 @@ export async function createOrderAction(
     };
   }
 
-  const appUrl = (
-    process.env.NEXT_PUBLIC_APP_URL || "http://127.0.0.1:3000"
-  ).replace(/\/$/, "");
+  const hdrs = await headers();
+  const appUrl = resolveAppOrigin({
+    configuredUrl: process.env.NEXT_PUBLIC_APP_URL,
+    forwardedProto: hdrs.get("x-forwarded-proto"),
+    forwardedHost: hdrs.get("x-forwarded-host"),
+    host: hdrs.get("host"),
+    origin: hdrs.get("origin"),
+  });
 
   try {
     return await placeOrder(
       {
         userId: user.id,
         ...parsed.data,
-        redirectUrl: `${appUrl}/orders`,
+        redirectUrl: `${appUrl}/checkout/return`,
       },
       { gateway: createFlutterwaveGateway() },
     );
@@ -71,49 +77,6 @@ export async function createOrderAction(
     return {
       ok: false,
       error: "Could not place your order. Please try again.",
-    };
-  }
-}
-
-export async function acceptCodOrderAction(
-  raw: unknown,
-): Promise<Result<{ accepted: true }>> {
-  const user = await getCurrentUserSession();
-  if (!user) {
-    return { ok: false, error: "Please sign in to continue." };
-  }
-  if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
-    return { ok: false, error: "You do not have permission to do that." };
-  }
-
-  const parsed = acceptCodSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { ok: false, error: "Choose a valid order." };
-  }
-
-  try {
-    const result = await acceptCodOrder({
-      orderId: parsed.data.orderId,
-      adminId: user.id,
-      now: new Date(),
-    });
-    if (!result.ok) {
-      const messages = {
-        not_found: "Order not found.",
-        already_confirmed: "Order is already confirmed.",
-        hold_expired: "The order hold has expired.",
-        out_of_stock: "Stock is no longer available.",
-      } as const;
-      return { ok: false, error: messages[result.reason] };
-    }
-    return { ok: true, data: { accepted: true } };
-  } catch (error) {
-    logger.error("checkout.cod_accept.failed", {
-      reason: error instanceof Error ? error.message : "unknown",
-    });
-    return {
-      ok: false,
-      error: "Could not accept this order. Please try again.",
     };
   }
 }

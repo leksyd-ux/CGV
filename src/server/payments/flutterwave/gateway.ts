@@ -23,4 +23,7 @@ export type FlutterwaveGateway = {
   verifyTransaction: (
     transactionId: string,
   ) => Promise<Result<VerifiedTransaction>>;
+  verifyTransactionByReference?: (
+    txRef: string,
+  ) => Promise<Result<VerifiedTransaction>>;
 };

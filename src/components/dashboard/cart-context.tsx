@@ -14,6 +14,7 @@ import {
 import {
   addDishToCartAction,
   addProductToCartAction,
+  clearCartAction,
   removeCartItemAction,
   updateCartItemQuantityAction,
 } from "@/features/cart/actions";
@@ -31,6 +32,7 @@ type CartContextValue = {
   addProduct: (productId: string) => void;
   setQuantity: (cartItemId: string, quantity: number) => void;
   removeItem: (cartItemId: string) => void;
+  clearCart: () => void;
   clearNotice: () => void;
 };
 
@@ -132,6 +134,10 @@ export function CartProvider({ initialCart, children }: CartProviderProps) {
     [runAction],
   );
 
+  const clearCart = useCallback(() => {
+    runAction(() => clearCartAction(), "Cart cleared.");
+  }, [runAction]);
+
   const value = useMemo<CartContextValue>(
     () => ({
       cart,
@@ -142,6 +148,7 @@ export function CartProvider({ initialCart, children }: CartProviderProps) {
       addProduct,
       setQuantity,
       removeItem,
+      clearCart,
       clearNotice,
     }),
     [
@@ -153,6 +160,7 @@ export function CartProvider({ initialCart, children }: CartProviderProps) {
       addProduct,
       setQuantity,
       removeItem,
+      clearCart,
       clearNotice,
     ],
   );

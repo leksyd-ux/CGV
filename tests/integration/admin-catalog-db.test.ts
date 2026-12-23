@@ -23,6 +23,7 @@ describe("R19, R27 admin catalog persistence", () => {
   it("R19, R27 queues AI work and audits the admin save", async () => {
     const actor = await db.user.create({
       data: {
+        displayId: randomUUID().replace(/-/g, "").slice(0, 12),
         supabaseUid: randomUUID(),
         email: `admin-${randomUUID()}@example.com`,
       },

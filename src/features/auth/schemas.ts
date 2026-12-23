@@ -96,6 +96,17 @@ export const verifyPhoneOtpSchema = z.object({
     .regex(/^\d{6}$/, "Enter the 6-digit verification code."),
 });
 
+export const verifyEmailOtpSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .email("Enter a valid email address.")
+    .max(255)
+    .transform((value) => value.toLowerCase())
+    .optional(),
+  code: z.string().trim().regex(/^\d{6,8}$/, "Enter the code from your email."),
+});
+
 export type EmailPasswordInput = z.infer<typeof emailPasswordSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;
 export type OwnerSetupInput = z.infer<typeof ownerSetupSchema>;

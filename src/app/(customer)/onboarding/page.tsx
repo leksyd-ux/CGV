@@ -15,7 +15,6 @@ export default async function OnboardingPage() {
     listActiveDeliveryZones(),
     listActiveDeliveryAreas(),
   ]);
-  const phoneVerified = Boolean(user.phone && user.phoneVerifiedAt);
 
   return (
     <main id="main-content" className="min-h-screen bg-background">
@@ -27,7 +26,6 @@ export default async function OnboardingPage() {
             initialMarketingOptIn={user.marketingOptIn}
             zones={zones.map((zone) => ({ id: zone.id, name: zone.name }))}
             areas={areas}
-            phoneVerified={phoneVerified}
           />
         </div>
       </div>

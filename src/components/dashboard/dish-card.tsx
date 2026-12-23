@@ -39,11 +39,14 @@ export function DishCard({
     : justAdded
       ? "Added to cart"
       : selectedPortion
-        ? `Add ${quantity} × ${selectedPortion.label} · ${formatKoboAsNaira(lineTotalKobo)}`
+        ? `Add to cart · ${formatKoboAsNaira(lineTotalKobo)}`
         : "Unavailable";
 
   return (
-    <article className="flex h-full min-w-0 flex-col gap-base-spacing rounded-large border border-outline-variant bg-surface p-large-spacing shadow-level-1 transition-shadow duration-200 hover:shadow-level-2 motion-reduce:transition-none">
+    <article
+      id={`dish-${dish.id}`}
+      className="flex h-full min-w-0 scroll-mt-24 flex-col gap-base-spacing rounded-large border border-outline-variant bg-surface p-large-spacing shadow-level-1 transition-shadow duration-200 hover:shadow-level-2 motion-reduce:transition-none"
+    >
       {dish.imageUrl ? (
         <div className="aspect-[4/3] w-full overflow-hidden rounded-medium bg-surface-variant">
           {/* eslint-disable-next-line @next/next/no-img-element -- Admin-supplied dish image URLs are remote. */}
@@ -86,10 +89,10 @@ export function DishCard({
               type="button"
               aria-pressed={selectedPortion?.id === portion.id}
               onClick={() => setPortionId(portion.id)}
-              className={`flex min-h-[60px] flex-col items-start justify-center rounded-medium border px-medium-spacing py-small-spacing text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+              className={`flex min-h-[60px] flex-col items-start justify-center rounded-medium border px-medium-spacing py-small-spacing text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
                 selectedPortion?.id === portion.id
-                  ? "border-primary bg-primary-container text-on-primary-container"
-                  : "border-outline-variant bg-background text-text hover:bg-surface-variant"
+                  ? "border-primary bg-primary-container text-on-primary-container ring-1 ring-primary"
+                  : "border-outline-variant bg-background text-text hover:border-outline hover:bg-surface-variant"
               }`}
             >
               <span className="font-body text-label-medium">
@@ -107,7 +110,7 @@ export function DishCard({
         </Text>
       )}
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-small-spacing">
+      <div className="mt-auto flex flex-col gap-small-spacing border-t border-outline-variant pt-base-spacing sm:flex-row sm:items-center sm:justify-between">
         <QuantityStepper
           value={quantity}
           max={MAX_DISH_QUANTITY}
@@ -121,7 +124,7 @@ export function DishCard({
             selectedPortion && onAdd(dish.id, selectedPortion.id, quantity)
           }
           disabled={disabled}
-          className="min-w-0 whitespace-normal text-center"
+          className="min-w-0 flex-1 whitespace-normal text-center"
         >
           {buttonLabel}
         </Button>

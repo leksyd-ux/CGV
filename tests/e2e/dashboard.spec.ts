@@ -22,6 +22,7 @@ test.describe("Dashboard boot proof and session protection", () => {
       "/addresses",
       "/account",
       "/checkout",
+      "/checkout/return?status=cancelled&tx_ref=KP-smoke",
       "/verify-phone",
       "/admin",
     ]) {

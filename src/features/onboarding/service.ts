@@ -5,7 +5,6 @@ import {
 import type { Result } from "@/lib/result";
 import type { OnboardingAddressInput } from "@/features/onboarding/schemas";
 import {
-  acknowledgeUserPrivacy,
   completeUserOnboarding,
   countUserAddresses,
   createUserAddress,
@@ -19,17 +18,15 @@ import {
 export const DEFAULT_MARKETING_OPT_IN = false;
 export { EMPTY_ZONES_MESSAGE, MAX_ADDRESSES_PER_USER };
 
-export type OnboardingStep = 1 | 2 | 3 | 4;
+export type OnboardingStep = 1 | 2 | 3;
 
 export type OnboardingProgressState = {
-  privacyAcknowledged: boolean;
   marketingOptIn: boolean;
   step: OnboardingStep;
 };
 
 export function createInitialOnboardingState(): OnboardingProgressState {
   return {
-    privacyAcknowledged: false,
     // R39, SEC-18: Marketing opt-in is always off by default.
     marketingOptIn: DEFAULT_MARKETING_OPT_IN,
     step: 1,
@@ -38,12 +35,9 @@ export function createInitialOnboardingState(): OnboardingProgressState {
 
 export function canOpenOnboardingStep(
   targetStep: OnboardingStep,
-  state: OnboardingProgressState,
+  _state: OnboardingProgressState,
 ): boolean {
-  if (targetStep === 1) {
-    return true;
-  }
-  return state.privacyAcknowledged;
+  return targetStep >= 1 && targetStep <= 3;
 }
 
 export function advanceOnboardingStep(
@@ -51,19 +45,12 @@ export function advanceOnboardingStep(
   targetStep: OnboardingStep,
 ): Result<OnboardingProgressState> {
   if (!canOpenOnboardingStep(targetStep, state)) {
-    return {
-      ok: false,
-      error: "Please acknowledge the privacy notice before continuing.",
-    };
+    return { ok: false, error: "Please complete the current step first." };
   }
   return { ok: true, data: { ...state, step: targetStep } };
 }
 
 export type OnboardingStore = {
-  acknowledgePrivacy: (
-    userId: string,
-    acknowledgedAt: Date,
-  ) => Promise<UserProfileSummary>;
   completeOnboarding: (
     userId: string,
     completedAt: Date,
@@ -86,7 +73,6 @@ export type OnboardingStore = {
 };
 
 const defaultStore: OnboardingStore = {
-  acknowledgePrivacy: acknowledgeUserPrivacy,
   completeOnboarding: completeUserOnboarding,
   updateMarketingOptIn: updateUserMarketingOptIn,
   updateName: updateUserName,
@@ -95,19 +81,6 @@ const defaultStore: OnboardingStore = {
   countAddresses: countUserAddresses,
   createAddress: createUserAddress,
 };
-
-export async function acknowledgePrivacy(
-  input: { userId: string },
-  store = defaultStore,
-  now = new Date(),
-): Promise<Result<{ acknowledgedAt: Date }>> {
-  // FR-049, R38: Persist the privacy acknowledgement on the server.
-  const user = await store.acknowledgePrivacy(input.userId, now);
-  return {
-    ok: true,
-    data: { acknowledgedAt: user.privacyAcknowledgedAt ?? now },
-  };
-}
 
 export async function completeOnboarding(
   input: { userId: string },
@@ -124,20 +97,9 @@ export async function completeOnboarding(
 }
 
 export async function saveMarketingChoice(
-  input: {
-    userId: string;
-    privacyAcknowledged: boolean;
-    marketingOptIn: boolean;
-  },
+  input: { userId: string; marketingOptIn: boolean },
   store = defaultStore,
 ): Promise<Result<UserProfileSummary>> {
-  if (!input.privacyAcknowledged) {
-    return {
-      ok: false,
-      error: "Please acknowledge the privacy notice before continuing.",
-    };
-  }
-
   const user = await store.updateMarketingOptIn(
     input.userId,
     input.marketingOptIn,
@@ -146,16 +108,9 @@ export async function saveMarketingChoice(
 }
 
 export async function saveProfileName(
-  input: { userId: string; privacyAcknowledged: boolean; name: string | null },
+  input: { userId: string; name: string | null },
   store = defaultStore,
 ): Promise<Result<{ skipped: boolean; name: string | null }>> {
-  if (!input.privacyAcknowledged) {
-    return {
-      ok: false,
-      error: "Please acknowledge the privacy notice before continuing.",
-    };
-  }
-
   if (!input.name) {
     return { ok: true, data: { skipped: true, name: null } };
   }
@@ -165,20 +120,9 @@ export async function saveProfileName(
 }
 
 export async function saveOnboardingAddress(
-  input: {
-    userId: string;
-    privacyAcknowledged: boolean;
-    address: OnboardingAddressInput;
-  },
+  input: { userId: string; address: OnboardingAddressInput },
   store = defaultStore,
 ): Promise<Result<{ addressId: string }>> {
-  if (!input.privacyAcknowledged) {
-    return {
-      ok: false,
-      error: "Please acknowledge the privacy notice before continuing.",
-    };
-  }
-
   const zone = await store.findActiveZoneById(input.address.zoneId);
   if (!zone) {
     return { ok: false, error: EMPTY_ZONES_MESSAGE };

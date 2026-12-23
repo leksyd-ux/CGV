@@ -59,8 +59,10 @@ environments:
 | `FLUTTERWAVE_SECRET_KEY` | Server-only Flutterwave secret | Flutterwave dashboard |
 | `FLUTTERWAVE_WEBHOOK_HASH` | Flutterwave webhook signature hash | Flutterwave dashboard |
 
-Email and SMS providers are configured in **Supabase Auth**, not in app env
-files. The app never sends OTP codes or confirmation emails itself (R32).
+Email and SMS providers are configured in **Supabase Auth**, not in app code.
+The local CLI reads SMTP values from env-var names in `supabase/config.toml`;
+hosted projects use the Auth SMTP settings in the Supabase dashboard. The app
+never sends OTP codes or confirmation emails itself (R32).
 
 ## 3. Apply the schema to Supabase
 
@@ -113,19 +115,31 @@ In Supabase:
    - Site URL: `NEXT_PUBLIC_APP_URL`
    - Redirect URLs: add `${NEXT_PUBLIC_APP_URL}/auth/callback`
    - The callback already handles `code` and `token_hash` links.
-3. **Authentication → Email Templates:** keep the default confirmation template
-   (it uses the one-time `{{ .ConfirmationURL }}`), or edit the copy only. The
-   link is single-use and expires.
-4. **Authentication → SMTP:** configure custom SMTP for production. The built-in
-   sender is rate-limited and intended for testing. This is a Supabase setting,
-   not an npm package.
+3. **Authentication → Email Templates:** the local config uses
+   `supabase/templates/confirmation.html` with subject "Verify your email".
+   Keep the one-time `{{ .ConfirmationURL }}`; the link is single-use and
+   expires. Configure the same copy in the hosted project's Confirm signup
+   template.
+4. **Authentication → SMTP:** use Resend SMTP. Host: `smtp.resend.com`, port
+   `465`, user `resend`, password is the Resend API key, and the From address
+   must be on a verified domain. These are Supabase settings, not an npm
+   dependency. The built-in sender is rate-limited and intended for testing.
+5. **Local CLI:** `supabase/config.toml` enables confirmations and reads
+   `RESEND_API_KEY` and `RESEND_FROM_EMAIL` from `.env.local`. Put the real
+   values only in `.env.local`, then run `supabase stop` and `supabase start`.
+   With custom SMTP enabled, local Auth sends real mail through Resend instead
+   of the local testing inbox.
 
 App behavior:
 
 - Sign-up returns `needsEmailConfirmation` and shows a resend panel.
+- An unverified signed-in user can use customer screens, but order creation is
+  rejected on the server until Supabase reports `email_confirmed_at` (FR-001).
 - Resend is limited to 3 per email per hour in `RateLimit`.
-- The callback syncs the app user, writes `AUTH_EMAIL_VERIFIED` to `AuditLog`, and
-  redirects to onboarding or the dashboard.
+- The callback syncs the app user, writes `AUTH_EMAIL_VERIFIED` to `AuditLog`,
+  queues one `WELCOME_SIGNUP` email, and redirects to onboarding or the dashboard.
+- The scheduled job sends queued email notifications through Resend REST with an
+  idempotency key. Failed sends retry up to three times, then alert admin.
 - Email status is derived live from Supabase `email_confirmed_at`; the account
   page shows Verified/Not verified.
 - No OTP code or one-time token is stored in the app database. Initiation,
@@ -145,7 +159,30 @@ App behavior:
 - On success, `User.phone` and `User.phoneVerifiedAt` are persisted, and
   `AUTH_PHONE_VERIFIED` is written to `AuditLog`.
 
-## 7. Remaining go-live requirements
+## 7. Deleting or resetting test accounts
+
+Never delete a user row directly in the Supabase dashboard (`Authentication →
+Users`) to reset a test account. That removes the Supabase Auth identity but
+leaves the app's Prisma `User` row with the old `supabaseUid` and unique email or
+phone. The next signup gets a new Auth ID, which the app correctly rejects as an
+identity conflict.
+
+Use one of these instead:
+
+- **Customer-initiated deletion:** use Account → Delete account in the app. It
+  deletes the Supabase Auth user, then runs the FR-049 erasure transaction.
+- **Auth user already deleted in the dashboard:** run the scheduled
+  reconciliation job (`GET /api/jobs/run` with `Authorization: Bearer
+  $CRON_SECRET`) or call `eraseUserData` for the stale Prisma user. The job
+  erases local data and retains only records required by R40/FR-049.
+- **Full test reset:** erase the stale Prisma user through the FR-049 path, then
+  delete any remaining Supabase Auth users for that email through the Supabase
+  Admin API, so the next signup starts cleanly.
+
+Both account deletion and reconciliation require `SUPABASE_SERVICE_ROLE_KEY` on
+the server. Never expose that key to the browser or commit it to the repository.
+
+## 8. Remaining go-live requirements
 
 - Delivery zones, windows, and per-date capacity (admin data).
 - Catalog rows with approved prices (Q4) and approved tags.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { CartIcon } from "@/components/ui/icons";
 import type { AccountProfile } from "@/features/account/types";
 import type { CartSummary } from "@/features/cart/types";
 import { formatKoboAsNaira } from "@/lib/money";
@@ -8,25 +9,6 @@ import { CartProvider, useCart, type CartNotice } from "./cart-context";
 import { CartDrawer } from "./cart-drawer";
 import { DashboardModal } from "./dashboard-modal";
 import { DashboardNav, type DashboardSectionKey } from "./dashboard-nav";
-
-function CartIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-5 w-5 shrink-0"
-    >
-      <circle cx="9" cy="20" r="1.5" />
-      <circle cx="18" cy="20" r="1.5" />
-      <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.8a1 1 0 0 0 1-.8L21 8H6" />
-    </svg>
-  );
-}
 
 function CartNoticeToast({
   notice,
@@ -76,6 +58,34 @@ function InlineNotice({ notice }: { notice: CartNotice | null }) {
   );
 }
 
+function CartHeaderButton({
+  count,
+  onOpen,
+}: {
+  count: number;
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={
+        count > 0
+          ? `Open cart, ${count} ${count === 1 ? "item" : "items"}`
+          : "Open cart"
+      }
+      className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-outline-variant bg-surface text-text transition-colors hover:bg-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
+      <CartIcon />
+      {count > 0 ? (
+        <span className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-primary px-1 py-0.5 font-body text-[10px] font-bold leading-none text-on-primary shadow-[0_0_10px_rgba(234,179,8,0.85)] ring-2 ring-surface">
+          {count > 9 ? "9+" : count}
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
 function CartBar({ onOpen }: { onOpen: () => void }) {
   const { cart } = useCart();
   const isEmpty = cart.itemCount === 0;
@@ -89,13 +99,13 @@ function CartBar({ onOpen }: { onOpen: () => void }) {
         type="button"
         onClick={onOpen}
         aria-haspopup="dialog"
-        className={`fixed bottom-base-spacing right-base-spacing z-30 inline-flex min-h-[52px] max-w-[calc(100vw-2rem)] items-center gap-small-spacing rounded-medium px-large-spacing font-body text-label-large transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+        className={`fixed bottom-base-spacing right-base-spacing z-30 inline-flex min-h-[52px] max-w-[calc(100vw-2rem)] items-center gap-small-spacing rounded-full px-extra-large-spacing font-body text-label-large transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
           isEmpty
-            ? "border border-outline-variant bg-surface text-text-muted shadow-level-1 hover:bg-surface-variant"
+            ? "border border-outline-variant bg-surface text-text-muted shadow-level-1 hover:border-outline hover:bg-surface-variant"
             : "bg-primary text-on-primary shadow-level-2 hover:bg-primary-container motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
         }`}
       >
-        <CartIcon />
+        <CartIcon className="h-5 w-5 shrink-0" />
         <span className="truncate">{label}</span>
       </button>
       <p className="sr-only" role="status" aria-live="polite">
@@ -110,17 +120,27 @@ function CartBar({ onOpen }: { onOpen: () => void }) {
 function ShellFrame({
   profile,
   activeSection,
+  showCart = true,
   children,
 }: {
   profile: AccountProfile;
   activeSection?: DashboardSectionKey;
+  showCart?: boolean;
   children: ReactNode;
 }) {
   const [cartOpen, setCartOpen] = useState(false);
-  const { cart, pending, notice, setQuantity, removeItem, clearNotice } =
-    useCart();
+  const {
+    cart,
+    pending,
+    notice,
+    setQuantity,
+    removeItem,
+    clearCart,
+    clearNotice,
+  } = useCart();
 
   useEffect(() => {
+    if (!showCart) return;
     function openFromHash() {
       if (window.location.hash === "#cart") {
         setCartOpen(true);
@@ -130,7 +150,7 @@ function ShellFrame({
     openFromHash();
     window.addEventListener("hashchange", openFromHash);
     return () => window.removeEventListener("hashchange", openFromHash);
-  }, []);
+  }, [showCart]);
 
   function closeCart(): void {
     setCartOpen(false);
@@ -146,7 +166,19 @@ function ShellFrame({
 
   return (
     <div className="min-h-screen bg-background">
-      <DashboardNav profile={profile} activeSection={activeSection} />
+      <DashboardNav
+        profile={profile}
+        activeSection={activeSection}
+        cartAction={
+          <CartHeaderButton
+            count={cart.itemCount}
+            onOpen={() => {
+              clearNotice();
+              setCartOpen(true);
+            }}
+          />
+        }
+      />
       <main
         id="main-content"
         className="mx-auto flex w-full max-w-6xl flex-col gap-very-large-spacing px-base-spacing pb-32 pt-large-spacing sm:px-extra-large-spacing"
@@ -157,12 +189,14 @@ function ShellFrame({
       {cartOpen ? null : (
         <CartNoticeToast notice={notice} onDismiss={clearNotice} />
       )}
-      <CartBar
-        onOpen={() => {
-          clearNotice();
-          setCartOpen(true);
-        }}
-      />
+      {showCart ? (
+        <CartBar
+          onOpen={() => {
+            clearNotice();
+            setCartOpen(true);
+          }}
+        />
+      ) : null}
 
       <DashboardModal
         open={cartOpen}
@@ -177,6 +211,7 @@ function ShellFrame({
             pending={pending}
             onSetQuantity={setQuantity}
             onRemove={removeItem}
+            onClear={clearCart}
           />
         </div>
       </DashboardModal>
@@ -188,6 +223,7 @@ type StorefrontShellProps = {
   profile: AccountProfile;
   activeSection?: DashboardSectionKey;
   initialCart: CartSummary;
+  showCart?: boolean;
   children: ReactNode;
 };
 
@@ -195,11 +231,16 @@ export function StorefrontShell({
   profile,
   activeSection,
   initialCart,
+  showCart = true,
   children,
 }: StorefrontShellProps) {
   return (
     <CartProvider initialCart={initialCart}>
-      <ShellFrame profile={profile} activeSection={activeSection}>
+      <ShellFrame
+        profile={profile}
+        activeSection={activeSection}
+        showCart={showCart}
+      >
         {children}
       </ShellFrame>
     </CartProvider>

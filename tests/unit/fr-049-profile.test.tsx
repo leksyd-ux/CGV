@@ -31,7 +31,6 @@ describe("FR-049, R38 profile data access", () => {
           phone: "+2348012345678",
           phoneVerifiedAt: createdAt,
           marketingOptIn: true,
-          privacyAcknowledgedAt: acknowledgedAt,
           createdAt,
         }}
         addressCount={2}
@@ -41,15 +40,15 @@ describe("FR-049, R38 profile data access", () => {
     expect(html).toContain("Adaeze Okafor");
     expect(html).toContain("adaeze@example.com");
     expect(html).toContain("+2348012345678");
-    expect(html).toContain("Verified");
+    expect(html).toContain("Not verified");
     expect(html).toContain("Member since");
     expect(html).toContain("2026");
-    expect(html).toContain("Acknowledged");
     expect(html).toContain("2 addresses");
+    expect(html).not.toContain("Privacy notice");
     expect(html).not.toContain('href="/verify-phone"');
   });
 
-  it("FR-049, R32 prompts an unverified phone owner to verify at checkout", () => {
+  it("FR-049 treats phone as ordinary contact data with no verification CTA", () => {
     const html = renderToStaticMarkup(
       <AccountSection
         account={{
@@ -63,10 +62,9 @@ describe("FR-049, R38 profile data access", () => {
     );
 
     expect(html).toContain("Your profile");
-    expect(html).toContain("Not verified yet");
-    expect(html).toContain('href="/verify-phone"');
+    expect(html).toContain("Not added");
+    expect(html).not.toContain('href="/verify-phone"');
     expect(html).toContain("Off");
-    expect(html).toContain("Not acknowledged yet");
   });
 
   it("FR-049 account menu trigger sits beside sign out and starts collapsed", () => {
@@ -82,7 +80,6 @@ describe("FR-049, R38 profile data access", () => {
     expect(ACCOUNT_LINKS).toEqual([
       { label: "Profile", href: "/account" },
       { label: "Orders", href: "/orders" },
-      { label: "Cart", href: "/dashboard#cart" },
       { label: "Addresses", href: "/addresses" },
     ]);
   });

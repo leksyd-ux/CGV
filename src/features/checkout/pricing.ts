@@ -1,8 +1,5 @@
 import {
-  COD_CAP_KOBO,
-  COOKED_MINIMUM_KOBO,
-  FREE_DELIVERY_THRESHOLD_KOBO,
-  PANTRY_MINIMUM_KOBO,
+  ORDER_MINIMUM_KOBO,
   TWO_KG_ROUNDING_STEP_KOBO,
 } from "@/config/pricing";
 
@@ -28,41 +25,17 @@ export function resolveTwoKgPriceKobo(price1KgKobo: number): number {
   );
 }
 
-/** FR-012, R4: a cooked order must reach the price of one 1 kg bowl. */
-export function meetsCookedMinimum(cookedSubtotalKobo: number): boolean {
-  assertKobo(cookedSubtotalKobo, "Cooked subtotal");
-  return cookedSubtotalKobo >= COOKED_MINIMUM_KOBO;
+/** One overall order minimum. Kitchen and Pantry items both count toward it. */
+export function meetsOrderMinimum(orderSubtotalKobo: number): boolean {
+  assertKobo(orderSubtotalKobo, "Order subtotal");
+  return orderSubtotalKobo >= ORDER_MINIMUM_KOBO;
 }
 
-/** MON-07, PRD 8.4 rule 5: a pantry basket must reach ₦10,000. */
-export function meetsPantryMinimum(pantrySubtotalKobo: number): boolean {
-  assertKobo(pantrySubtotalKobo, "Pantry subtotal");
-  return pantrySubtotalKobo >= PANTRY_MINIMUM_KOBO;
-}
-
-/**
- * R7, MON-09: delivery is free above the combined-order threshold.
- * The fee itself always comes from the customer's DeliveryZone.
- */
+/** Delivery fee is the chosen zone's fee. */
 export function resolveDeliveryFeeKobo(input: {
   zoneFeeKobo: number;
-  combinedSubtotalKobo: number;
+  combinedSubtotalKobo?: number;
 }): number {
   assertKobo(input.zoneFeeKobo, "Zone fee");
-  assertKobo(input.combinedSubtotalKobo, "Combined subtotal");
-
-  if (input.combinedSubtotalKobo > FREE_DELIVERY_THRESHOLD_KOBO) {
-    return 0;
-  }
   return input.zoneFeeKobo;
-}
-
-/** FR-025, R5: COD only when every item is cooked and the total is capped. */
-export function isCodEligible(input: {
-  hasCooked: boolean;
-  hasPantry: boolean;
-  totalKobo: number;
-}): boolean {
-  assertKobo(input.totalKobo, "Order total");
-  return input.hasCooked && !input.hasPantry && input.totalKobo <= COD_CAP_KOBO;
 }

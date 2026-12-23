@@ -5,7 +5,6 @@ import { useRef, useState, type FormEvent } from "react";
 import { OnboardingAddressStep } from "@/components/onboarding/onboarding-address-step";
 import { OnboardingMarketingStep } from "@/components/onboarding/onboarding-marketing-step";
 import { OnboardingNameStep } from "@/components/onboarding/onboarding-name-step";
-import { OnboardingPrivacyStep } from "@/components/onboarding/onboarding-privacy-step";
 import { OnboardingSidebar } from "@/components/onboarding/onboarding-sidebar";
 import type {
   DeliveryAreaOption,
@@ -14,7 +13,6 @@ import type {
 import { Card } from "@/components/ui/card";
 import { shakeInvalidFields } from "@/components/ui/invalid-feedback";
 import {
-  acknowledgePrivacyAction,
   completeOnboardingAction,
   saveMarketingChoiceAction,
   saveOnboardingAddressAction,
@@ -35,21 +33,19 @@ type OnboardingWizardProps = {
   initialMarketingOptIn: boolean;
   zones: DeliveryZoneOption[];
   areas?: DeliveryAreaOption[];
-  phoneVerified: boolean;
+  phoneVerified?: boolean;
 };
 
 const PREVIOUS_STEP: Record<OnboardingStep, OnboardingStep | null> = {
   1: null,
   2: 1,
   3: 2,
-  4: 3,
 };
 
 const NEXT_STEP: Record<OnboardingStep, OnboardingStep> = {
   1: 2,
   2: 3,
-  3: 4,
-  4: 4,
+  3: 3,
 };
 
 function firstAreaForZone(
@@ -64,13 +60,10 @@ export function OnboardingWizard({
   initialMarketingOptIn,
   zones,
   areas = [],
-  phoneVerified,
 }: OnboardingWizardProps) {
   const router = useRouter();
   const formRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<OnboardingStep>(1);
-  const [privacyChecked, setPrivacyChecked] = useState(false);
-  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(
     initialMarketingOptIn ?? DEFAULT_MARKETING_OPT_IN,
   );
@@ -103,11 +96,6 @@ export function OnboardingWizard({
     router.refresh();
   }
 
-  function handleSkipSetup() {
-    if (isPending) return;
-    setError(null);
-    goToDashboard();
-  }
 
   function handleBack() {
     if (isPending) return;
@@ -125,38 +113,16 @@ export function OnboardingWizard({
     if (isPending) return;
     setError(null);
     setFieldErrors({});
-    if (step === 4) {
+    if (step === 3) {
       void handleFinishWithoutAddress();
       return;
     }
     setStep(NEXT_STEP[step]);
   }
 
+
   async function handleStep1Submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
-    if (!privacyChecked) {
-      setError("Please acknowledge the privacy notice before continuing.");
-      requestAnimationFrame(() => shakeInvalidFields(formRef.current));
-      return;
-    }
-    setIsPending(true);
-    try {
-      const res = await acknowledgePrivacyAction({ acknowledged: true });
-      if (!res.ok) {
-        setError(res.error);
-        return;
-      }
-      setPrivacyAcknowledged(true);
-      setStep(2);
-    } finally {
-      setIsPending(false);
-    }
-  }
-
-  async function handleStep2Submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!privacyAcknowledged) return;
     setError(null);
     setIsPending(true);
     try {
@@ -165,15 +131,14 @@ export function OnboardingWizard({
         setError(res.error);
         return;
       }
-      setStep(3);
+      setStep(2);
     } finally {
       setIsPending(false);
     }
   }
 
-  async function handleStep3Submit(event: FormEvent<HTMLFormElement>) {
+  async function handleStep2Submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!privacyAcknowledged) return;
     setError(null);
 
     const parsed = profileNameSchema.safeParse({ name });
@@ -195,15 +160,14 @@ export function OnboardingWizard({
         setError(res.error);
         return;
       }
-      setStep(4);
+      setStep(3);
     } finally {
       setIsPending(false);
     }
   }
 
-  async function handleStep4Submit(event: FormEvent<HTMLFormElement>) {
+  async function handleStep3Submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!privacyAcknowledged) return;
     setError(null);
 
     const parsed = onboardingAddressSchema.safeParse({
@@ -240,7 +204,7 @@ export function OnboardingWizard({
   }
 
   async function handleFinishWithoutAddress() {
-    if (!privacyAcknowledged || isPending) return;
+    if (isPending) return;
     setError(null);
     setIsPending(true);
     try {
@@ -257,37 +221,23 @@ export function OnboardingWizard({
 
   return (
     <div className="grid w-full max-w-5xl gap-base-spacing lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-stretch">
-      <OnboardingSidebar step={step} phoneVerified={phoneVerified} />
+      <OnboardingSidebar step={step} />
 
       <Card className="h-full max-w-none">
         <div ref={formRef} className="flex flex-col gap-base-spacing">
           {step === 1 ? (
-            <OnboardingPrivacyStep
-              privacyChecked={privacyChecked}
-              onPrivacyCheckedChange={(checked) => {
-                setPrivacyChecked(checked);
-                if (checked) setError(null);
-              }}
-              error={error}
-              isPending={isPending}
-              onSubmit={handleStep1Submit}
-              onSkip={handleSkipSetup}
-            />
-          ) : null}
-
-          {step === 2 ? (
             <OnboardingMarketingStep
               marketingOptIn={marketingOptIn}
               onMarketingOptInChange={setMarketingOptIn}
               error={error}
               isPending={isPending}
-              onSubmit={handleStep2Submit}
+              onSubmit={handleStep1Submit}
               onBack={handleBack}
               onSkip={handleSkipStep}
             />
           ) : null}
 
-          {step === 3 ? (
+          {step === 2 ? (
             <OnboardingNameStep
               name={name}
               onNameChange={(value) => {
@@ -297,13 +247,13 @@ export function OnboardingWizard({
               fieldError={fieldErrors.name}
               error={error}
               isPending={isPending}
-              onSubmit={handleStep3Submit}
+              onSubmit={handleStep2Submit}
               onBack={handleBack}
               onSkip={handleSkipStep}
             />
           ) : null}
 
-          {step === 4 ? (
+          {step === 3 ? (
             <OnboardingAddressStep
               zones={zones}
               areas={areas}
@@ -352,7 +302,7 @@ export function OnboardingWizard({
               fieldErrors={fieldErrors}
               error={error}
               isPending={isPending}
-              onSubmit={handleStep4Submit}
+              onSubmit={handleStep3Submit}
               onFinishWithoutAddress={handleFinishWithoutAddress}
               onBack={handleBack}
             />

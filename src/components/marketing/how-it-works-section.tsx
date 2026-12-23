@@ -14,13 +14,13 @@ const STEPS = [
     id: "02",
     label: "Build one household order",
     detail:
-      "Choose Kitchen bowls and Pantry staples in one cart, each with the right delivery window.",
+      "Choose Kitchen bowls and Pantry staples in one cart and one delivery address.",
   },
   {
     id: "03",
-    label: "Pay once and track delivery",
+    label: "Pay once and get it delivered",
     detail:
-      "Pay securely online (or cash on delivery for eligible Kitchen orders) and follow your order to the door.",
+      "Pay securely online (or cash on delivery for eligible Kitchen orders) and we deliver to your saved address.",
   },
 ] as const;
 

@@ -4,9 +4,11 @@ import { z } from "zod";
 import type { Result } from "@/lib/result";
 import { writeAuditBestEffort } from "@/server/audit/write";
 import { getCurrentUserSession } from "@/server/auth/session";
+import { nigerianPhoneSchema } from "@/features/auth/schemas";
 import {
   updateUserMarketingOptIn,
   updateUserName,
+  updateUserPhone,
 } from "@/server/db/user-repository";
 import { logger } from "@/server/logger";
 
@@ -20,6 +22,17 @@ const nameSchema = z.object({
 
 const marketingSchema = z.object({
   marketingOptIn: z.boolean(),
+});
+
+const phoneSchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .transform((value) => (value.length > 0 ? value : null))
+    .refine(
+      (value) => value === null || nigerianPhoneSchema.safeParse(value).success,
+      "Enter a valid Nigerian phone number starting with +234.",
+    ),
 });
 
 export async function updateAccountNameAction(
@@ -95,5 +108,49 @@ export async function updateAccountMarketingAction(
       ok: false,
       error: "Could not save your preference. Please try again.",
     };
+  }
+}
+
+export async function updateAccountPhoneAction(
+  raw: unknown,
+): Promise<Result<{ phone: string | null }>> {
+  const user = await getCurrentUserSession();
+  if (!user) {
+    return { ok: false, error: "Please sign in to continue." };
+  }
+
+  const parsed = phoneSchema.safeParse(raw);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error:
+        parsed.error.issues[0]?.message ??
+        "Enter a valid Nigerian phone number.",
+    };
+  }
+
+  try {
+    const updated = await updateUserPhone(user.id, parsed.data.phone);
+    await writeAuditBestEffort({
+      actorType: "USER",
+      actorId: user.id,
+      action: "ACCOUNT_PHONE_UPDATED",
+      targetType: "User",
+      targetId: user.id,
+      after: { hasPhone: Boolean(updated.phone) },
+    });
+    return { ok: true, data: { phone: updated.phone } };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message.includes("Unique constraint")) {
+      return {
+        ok: false,
+        error: "That phone number is already used by another account.",
+      };
+    }
+    logger.error("account.phone_update.failed", {
+      reason: message || "unknown",
+    });
+    return { ok: false, error: "Could not save your phone number." };
   }
 }

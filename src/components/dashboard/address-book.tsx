@@ -427,12 +427,11 @@ export function AddressBook({
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
-                label="Delivery contact phone"
+                label="Delivery contact phone (optional)"
                 hint="Nigerian number starting with +234"
                 value={fields.phone}
                 onChange={(event) => setField("phone", event.target.value)}
                 error={fieldErrors.phone}
-                required
               />
 
               <div className="flex flex-wrap items-center gap-small-spacing">
@@ -490,7 +489,9 @@ export function AddressBook({
                     {address.landmark ? ` · ${address.landmark}` : ""}
                   </span>
                   <span className="font-body text-body-small text-text-muted">
-                    {address.zone.name} · {address.phone}
+                    {address.phone
+                      ? `${address.zone.name} · ${address.phone}`
+                      : address.zone.name}
                   </span>
                 </div>
 

@@ -95,10 +95,10 @@ export default async function AdminOverviewPage() {
             {canAdmin ? (
               <>
                 <OpsCard
-                  title="Audit log"
-                  body="Append-only record of every action."
-                  href="/admin/audit"
-                  action="Open audit log"
+                  title="Complaints"
+                  body="Review customer refund claims and decisions."
+                  href="/admin/complaints"
+                  action="Open complaints"
                 />
                 <OpsCard
                   title="Incidents"

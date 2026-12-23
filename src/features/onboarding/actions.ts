@@ -1,13 +1,11 @@
 "use server";
 
 import {
-  acknowledgePrivacySchema,
   marketingChoiceSchema,
   onboardingAddressSchema,
   profileNameSchema,
 } from "@/features/onboarding/schemas";
 import {
-  acknowledgePrivacy,
   completeOnboarding,
   saveMarketingChoice,
   saveOnboardingAddress,
@@ -16,38 +14,6 @@ import {
 import type { Result } from "@/lib/result";
 import { writeAuditBestEffort } from "@/server/audit/write";
 import { getCurrentUserSession } from "@/server/auth/session";
-
-export async function acknowledgePrivacyAction(
-  raw: unknown,
-): Promise<Result<{ acknowledged: true }>> {
-  const user = await getCurrentUserSession();
-  if (!user) {
-    return { ok: false, error: "Please sign in to continue." };
-  }
-
-  const parsed = acknowledgePrivacySchema.safeParse(raw);
-  if (!parsed.success) {
-    return {
-      ok: false,
-      error:
-        parsed.error.issues[0]?.message ??
-        "Please acknowledge the privacy notice.",
-    };
-  }
-
-  const res = await acknowledgePrivacy({ userId: user.id });
-  if (!res.ok) return res;
-
-  await writeAuditBestEffort({
-    actorType: "USER",
-    actorId: user.id,
-    action: "ONBOARDING_PRIVACY_ACK",
-    targetType: "User",
-    targetId: user.id,
-  });
-
-  return { ok: true, data: { acknowledged: true } };
-}
 
 export async function saveMarketingChoiceAction(
   raw: unknown,
@@ -62,10 +28,8 @@ export async function saveMarketingChoiceAction(
     return { ok: false, error: "Invalid marketing preference." };
   }
 
-  const privacyAcknowledged = Boolean(user.privacyAcknowledgedAt);
   const res = await saveMarketingChoice({
     userId: user.id,
-    privacyAcknowledged,
     marketingOptIn: parsed.data.marketingOptIn,
   });
 
@@ -99,10 +63,8 @@ export async function saveProfileNameAction(
     };
   }
 
-  const privacyAcknowledged = Boolean(user.privacyAcknowledgedAt);
   const res = await saveProfileName({
     userId: user.id,
-    privacyAcknowledged,
     name: parsed.data.name,
   });
 
@@ -132,14 +94,6 @@ export async function completeOnboardingAction(): Promise<
     return { ok: false, error: "Please sign in to continue." };
   }
 
-  const privacyAcknowledged = Boolean(user.privacyAcknowledgedAt);
-  if (!privacyAcknowledged) {
-    return {
-      ok: false,
-      error: "Please acknowledge the privacy notice before continuing.",
-    };
-  }
-
   await markOnboardingCompleted(user.id);
   await writeAuditBestEffort({
     actorType: "USER",
@@ -167,10 +121,8 @@ export async function saveOnboardingAddressAction(
     };
   }
 
-  const privacyAcknowledged = Boolean(user.privacyAcknowledgedAt);
   const res = await saveOnboardingAddress({
     userId: user.id,
-    privacyAcknowledged,
     address: parsed.data,
   });
   if (res.ok) {

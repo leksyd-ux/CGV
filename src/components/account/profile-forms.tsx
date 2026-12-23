@@ -7,6 +7,7 @@ import { Text } from "@/components/ui/text";
 import {
   updateAccountMarketingAction,
   updateAccountNameAction,
+  updateAccountPhoneAction,
 } from "@/features/account/actions";
 
 export function AccountNameForm({
@@ -144,5 +145,70 @@ export function MarketingPreferenceForm({
         </div>
       ) : null}
     </div>
+  );
+}
+
+export function AccountPhoneForm({
+  initialPhone,
+}: {
+  initialPhone: string | null;
+}) {
+  const [phone, setPhone] = useState(initialPhone ?? "");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    setPending(true);
+    setError(null);
+    setStatus(null);
+    try {
+      const res = await updateAccountPhoneAction({ phone });
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setPhone(res.data.phone ?? "");
+      setStatus(res.data.phone ? "Phone saved." : "Phone removed.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-small-spacing">
+      <TextInput
+        id="account-phone"
+        name="phone"
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel"
+        label="Phone number"
+        hint="Used as contact information for your account and delivery. No OTP needed."
+        placeholder="+2348012345678"
+        value={phone}
+        onChange={(event) => {
+          setPhone(event.target.value);
+          setError(null);
+          setStatus(null);
+        }}
+        error={error ?? undefined}
+        disabled={pending}
+      />
+      <div className="flex flex-wrap items-center gap-small-spacing">
+        <Button type="submit" variant="secondary" disabled={pending}>
+          {pending ? "Saving..." : "Save phone"}
+        </Button>
+        {status ? (
+          <div role="status">
+            <Text variant="body-small" tone="success">
+              {status}
+            </Text>
+          </div>
+        ) : null}
+      </div>
+    </form>
   );
 }

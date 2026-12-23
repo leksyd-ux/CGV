@@ -1,9 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { OrderStatus, SubOrderStatus } from "@prisma/client";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
+import { DeleteOrderButton } from "@/components/dashboard/delete-order-button";
+import { BackLink } from "@/components/ui/back-link";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
+import { customerStatusLabel } from "@/features/complaints/status";
 import { formatKoboAsNaira } from "@/lib/money";
 import { orderStatusLabel } from "@/lib/order-status";
 import { requireCustomerSession } from "@/server/auth/session";
@@ -29,7 +31,6 @@ const PAYMENT_LABELS: Record<string, string> = {
   FLUTTERWAVE_TRANSFER: "Bank transfer",
   FLUTTERWAVE_USSD: "USSD",
   FLUTTERWAVE_BANK_ACCOUNT: "Bank account",
-  CASH_ON_DELIVERY: "Cash on delivery",
 };
 const SUB_ORDER_STATUS: Record<SubOrderStatus, string> = {
   PENDING: "Pending",
@@ -47,34 +48,55 @@ const SECTION_CLASSES =
 
 export default async function OrderDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ payment?: string }>;
 }) {
   const user = await requireCustomerSession();
-  const { id } = await params;
+  const [{ id }, query] = await Promise.all([
+    params,
+    searchParams ? searchParams : Promise.resolve<{ payment?: string }>({}),
+  ]);
   const order = await findUserOrderById(user.id, id);
   if (!order) notFound();
 
-  const codPending =
-    order.payment?.method === "CASH_ON_DELIVERY" &&
-    order.status === "PENDING_PAYMENT";
-  const statusLabel = orderStatusLabel(order.status as OrderStatus, {
-    codPending,
-  });
+  const paymentSubmitted = query.payment === "submitted";
+  const canDelete =
+    (order.status === "PENDING_PAYMENT" || order.status === "EXPIRED") &&
+    order.payment?.status !== "SUCCESSFUL";
+  const statusLabel = orderStatusLabel(order.status as OrderStatus);
 
   return (
     <div className="min-h-screen bg-background">
       <DashboardNav profile={user} />
       <main
         id="main-content"
-        className="mx-auto flex w-full max-w-4xl flex-col gap-large-spacing px-base-spacing py-large-spacing sm:px-extra-large-spacing"
+        className="mx-auto flex w-full max-w-5xl flex-col gap-large-spacing px-base-spacing py-large-spacing sm:px-extra-large-spacing"
       >
-        <Link
-          href="/orders"
-          className="inline-flex min-h-[44px] w-fit items-center font-body text-label-large text-text-muted underline decoration-outline underline-offset-4 hover:text-text"
-        >
-          Back to orders
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-small-spacing">
+          <BackLink href="/orders" label="Back to orders" />
+          {canDelete ? (
+            <DeleteOrderButton
+              orderId={order.id}
+              orderNumber={order.orderNumber}
+              redirectOnDelete
+            />
+          ) : null}
+        </div>
+
+        {paymentSubmitted && order.status === "PENDING_PAYMENT" ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-large border border-outline-variant bg-surface px-large-spacing py-base-spacing shadow-level-1"
+          >
+            <Text variant="body-medium">
+              Payment submitted. We are confirming your transaction with
+              Flutterwave now.
+            </Text>
+          </div>
+        ) : null}
 
         <header className="flex flex-col gap-small-spacing">
           <div className="flex flex-wrap items-center gap-small-spacing">
@@ -82,7 +104,7 @@ export default async function OrderDetailPage({
               {order.orderNumber}
             </Heading>
             <span
-              className={`inline-flex rounded-small px-small-spacing py-extra-small-spacing font-body text-label-small ${
+              className={`inline-flex items-center rounded-full px-medium-spacing py-extra-small-spacing font-body text-label-small ${
                 order.status === "CONFIRMED"
                   ? "bg-success-container text-success"
                   : order.status === "CANCELLED"
@@ -106,17 +128,23 @@ export default async function OrderDetailPage({
                   <Heading as="h2" size="title-large">
                     {subOrder.type === "COOKED" ? "Kitchen" : "Pantry"}
                   </Heading>
-                  <span className="rounded-small bg-surface-variant px-small-spacing py-extra-small-spacing font-body text-label-small text-text-muted">
+                  <span className="rounded-full bg-surface-variant px-medium-spacing py-extra-small-spacing font-body text-label-small text-text-muted">
                     {SUB_ORDER_STATUS[subOrder.status as SubOrderStatus] ??
                       subOrder.status}
                   </span>
                 </div>
-                <Text variant="body-small" tone="muted">
-                  {DATE_ONLY.format(subOrder.scheduledDate)} ·{" "}
-                  {subOrder.window.label} ·{" "}
-                  {subOrder.window.startTime.toISOString().slice(11, 16)}–
-                  {subOrder.window.endTime.toISOString().slice(11, 16)}
-                </Text>
+                {subOrder.scheduledDate && subOrder.window ? (
+                  <Text variant="body-small" tone="muted">
+                    {DATE_ONLY.format(subOrder.scheduledDate)} ·{" "}
+                    {subOrder.window.label} ·{" "}
+                    {subOrder.window.startTime.toISOString().slice(11, 16)}–
+                    {subOrder.window.endTime.toISOString().slice(11, 16)}
+                  </Text>
+                ) : (
+                  <Text variant="body-small" tone="muted">
+                    Standard delivery
+                  </Text>
+                )}
                 <ul className="flex flex-col divide-y divide-outline-variant">
                   {subOrder.items.map((item) => (
                     <li
@@ -170,9 +198,7 @@ export default async function OrderDetailPage({
                 <span className="font-body text-body-small text-text-muted">
                   {order.address.deliveryArea?.name ?? order.address.area} ·{" "}
                   {order.address.zone.name}
-                  {order.address.landmark
-                    ? ` · ${order.address.landmark}`
-                    : ""}
+                  {order.address.landmark ? ` · ${order.address.landmark}` : ""}
                 </span>
               </div>
             </section>
@@ -221,6 +247,40 @@ export default async function OrderDetailPage({
             </section>
           </aside>
         </div>
+
+        {order.status !== "PENDING_PAYMENT" && order.status !== "EXPIRED" ? (
+          <div className="flex flex-wrap items-center justify-start gap-small-spacing pt-small-spacing">
+            <a
+              href={`/orders/${order.id}/complaint`}
+              className="inline-flex min-h-[44px] items-center rounded-full border border-warning/40 bg-warning-container px-medium-spacing py-extra-small-spacing font-body text-label-small text-on-secondary-container underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            >
+              Having problems with this order?
+            </a>
+            {order.subOrders
+              .flatMap((subOrder) => subOrder.claims)
+              .map((claim) => {
+                const label = customerStatusLabel(
+                  claim.status,
+                  claim.decisions[0]?.decision ?? null,
+                );
+                const pillTone =
+                  label === "Approved"
+                    ? "border-success/40 bg-success-container text-success"
+                    : label === "Rejected"
+                      ? "border-error/40 bg-error-container text-on-error-container"
+                      : "border-outline-variant bg-surface-variant text-text";
+                return (
+                  <a
+                    key={claim.referenceCode}
+                    href={`/complaints/${claim.referenceCode}`}
+                    className={`inline-flex min-h-[44px] items-center rounded-full border px-medium-spacing py-extra-small-spacing font-body text-label-small underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${pillTone}`}
+                  >
+                    Complaint {claim.referenceCode}: {label}
+                  </a>
+                );
+              })}
+          </div>
+        ) : null}
       </main>
     </div>
   );

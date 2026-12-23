@@ -19,70 +19,65 @@ import {
 } from "@/features/onboarding/service";
 
 describe("FR-004 and R39 onboarding rules", () => {
-  it("FR-004 requires privacy acknowledgement before step 2 opens", () => {
+  it("FR-004 starts onboarding on step 1 with marketing choice", () => {
     const initial = createInitialOnboardingState();
-    expect(initial.privacyAcknowledged).toBe(false);
-    expect(canOpenOnboardingStep(2, initial)).toBe(false);
-
-    const blocked = advanceOnboardingStep(initial, 2);
-    expect(blocked.ok).toBe(false);
-
-    const acknowledged = { ...initial, privacyAcknowledged: true };
-    expect(canOpenOnboardingStep(2, acknowledged)).toBe(true);
-    expect(advanceOnboardingStep(acknowledged, 2).ok).toBe(true);
+    expect(initial.step).toBe(1);
+    expect(canOpenOnboardingStep(2, initial)).toBe(true);
+    expect(advanceOnboardingStep(initial, 2).ok).toBe(true);
   });
 
-  it("R39 sets marketing opt-in off by default and blocks saving before privacy acknowledgement", async () => {
+  it("R39 sets marketing opt-in off by default and persists the choice", async () => {
     const initial = createInitialOnboardingState();
     expect(initial.marketingOptIn).toBe(false);
     expect(DEFAULT_MARKETING_OPT_IN).toBe(false);
 
-    const blocked = await saveMarketingChoice({
-      userId: "00000000-0000-0000-0000-000000000001",
-      privacyAcknowledged: false,
-      marketingOptIn: true,
-    });
-    expect(blocked.ok).toBe(false);
+    const saved = await saveMarketingChoice(
+      { userId: "00000000-0000-0000-0000-000000000001", marketingOptIn: true },
+      {
+        updateMarketingOptIn: async (_userId: string, marketingOptIn: boolean) =>
+          ({
+            id: "00000000-0000-0000-0000-000000000001",
+            supabaseUid: "supabase-1",
+            email: "a@example.com",
+            phone: null,
+            phoneVerifiedAt: null,
+            name: null,
+            role: "CUSTOMER",
+            marketingOptIn,
+            privacyAcknowledgedAt: null,
+            marketingConsentAt: new Date(),
+            onboardingCompletedAt: null,
+            createdAt: new Date(),
+          }) as never,
+      } as never,
+    );
+    expect(saved.ok).toBe(true);
   });
 
-  it("FR-004 renders privacy step first in OnboardingWizard", () => {
+  it("FR-004 renders marketing step first in OnboardingWizard", () => {
     const html = renderToStaticMarkup(
       <OnboardingWizard
         initialName={null}
         initialMarketingOptIn={false}
         zones={[]}
-        phoneVerified={false}
       />,
     );
-    expect(html).toContain("Privacy notice");
-    expect(html).toContain("I have read and acknowledge this privacy notice.");
-    expect(html).not.toContain("Marketing updates");
+    expect(html).toContain("Marketing updates");
+    expect(html).not.toContain("Privacy notice");
+    expect(html).not.toContain("I have read and acknowledge this privacy notice.");
   });
 
-  it("FR-004 highlights phone verification and keeps setup skippable", () => {
-    const unverified = renderToStaticMarkup(
+  it("does not require phone verification during onboarding", () => {
+    const html = renderToStaticMarkup(
       <OnboardingWizard
         initialName={null}
         initialMarketingOptIn={false}
         zones={[]}
-        phoneVerified={false}
       />,
     );
-    expect(unverified).toContain("Verify your phone");
-    expect(unverified).toContain("Verify phone number");
-    expect(unverified).toContain("Skip for now");
-    expect(unverified).not.toContain("Phone verified");
-
-    const verified = renderToStaticMarkup(
-      <OnboardingWizard
-        initialName={null}
-        initialMarketingOptIn={false}
-        zones={[]}
-        phoneVerified={true}
-      />,
-    );
-    expect(verified).toContain("Phone verified");
-    expect(verified).not.toContain("Verify phone number");
+    expect(html).not.toContain("Verify your phone");
+    expect(html).not.toContain("Phone verified");
+    expect(html).toContain("Skip");
   });
 
   it("FR-004 keeps the sidebar focused on setup status", () => {
@@ -91,7 +86,6 @@ describe("FR-004 and R39 onboarding rules", () => {
         initialName={null}
         initialMarketingOptIn={false}
         zones={[]}
-        phoneVerified={false}
       />,
     );
     expect(html).toContain("Set up your household in a few steps.");
@@ -133,10 +127,10 @@ describe("FR-004 and R39 onboarding rules", () => {
     const complete = renderToStaticMarkup(
       <PasswordRequirements id="password-requirements" password="GoodPass1!" />,
     );
-    expect(complete.match(/✓/g)?.length).toBe(4);
+    expect(complete).toContain("text-success");
   });
 
-  it("FR-004 defines clear empty-state text when no delivery zones exist", () => {
-    expect(EMPTY_ZONES_MESSAGE).toBe("Delivery areas are not set up yet.");
+  it("shows the empty-zone message used by address forms", () => {
+    expect(EMPTY_ZONES_MESSAGE).toContain("Delivery areas are not set up yet.");
   });
 });

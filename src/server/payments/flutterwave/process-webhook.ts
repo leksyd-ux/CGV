@@ -1,7 +1,10 @@
 import { Prisma } from "@prisma/client";
 import { writeAuditBestEffort } from "@/server/audit/write";
 import { db } from "@/server/db/client";
-import { confirmOrderPayment } from "@/server/db/order-repository";
+import {
+  confirmOrderPayment,
+  markPaymentFailed,
+} from "@/server/db/order-repository";
 import { logger } from "@/server/logger";
 import type { FlutterwaveGateway } from "@/server/payments/flutterwave/gateway";
 
@@ -53,8 +56,23 @@ export async function processFlutterwaveWebhook(input: {
     return { status: 200 };
   }
 
+  await writeAuditBestEffort({
+    actorType: "WEBHOOK",
+    action: "PAYMENT_WEBHOOK_RECEIVED",
+    targetType: "WebhookEvent",
+    targetId: event.id,
+    after: { provider: "flutterwave", transactionId },
+  });
+
   const verified = await input.gateway.verifyTransaction(transactionId);
   if (!verified.ok) {
+    await writeAuditBestEffort({
+      actorType: "WEBHOOK",
+      action: "PAYMENT_VERIFY_FAILED",
+      targetType: "WebhookEvent",
+      targetId: event.id,
+      after: { reason: verified.error },
+    });
     logger.warn("flutterwave.webhook.verify_failed", {
       eventId: event.id,
     });
@@ -62,7 +80,36 @@ export async function processFlutterwaveWebhook(input: {
   }
 
   if (verified.data.status !== "successful") {
-    await markProcessed(event.id, now);
+    const pendingPayment = await db.payment.findUnique({
+      where: { flutterwaveTxRef: verified.data.txRef },
+      select: { orderId: true },
+    });
+    if (verified.data.status === "failed") {
+      if (pendingPayment) {
+        await markPaymentFailed({
+          orderId: pendingPayment.orderId,
+          reason: "provider_failed",
+          action: "PAYMENT_FAILED",
+        });
+      } else {
+        await writeAuditBestEffort({
+          actorType: "WEBHOOK",
+          action: "PAYMENT_FAILED",
+          targetType: "WebhookEvent",
+          targetId: event.id,
+          after: { reason: "provider_failed" },
+        });
+      }
+      await markProcessed(event.id, now);
+    } else {
+      await writeAuditBestEffort({
+        actorType: "WEBHOOK",
+        action: "PAYMENT_PENDING",
+        targetType: pendingPayment ? "Order" : "WebhookEvent",
+        targetId: pendingPayment?.orderId ?? event.id,
+        after: { status: verified.data.status },
+      });
+    }
     return { status: 200 };
   }
 
@@ -73,6 +120,13 @@ export async function processFlutterwaveWebhook(input: {
 
   if (!payment) {
     await markProcessed(event.id, now);
+    await writeAuditBestEffort({
+      actorType: "WEBHOOK",
+      action: "PAYMENT_NOT_FOUND",
+      targetType: "WebhookEvent",
+      targetId: event.id,
+      after: { transactionId },
+    });
     logger.error("flutterwave.webhook.payment_not_found", {
       eventId: event.id,
     });
@@ -124,13 +178,6 @@ export async function processFlutterwaveWebhook(input: {
   }
 
   await markProcessed(event.id, now);
-  await writeAuditBestEffort({
-    actorType: "WEBHOOK",
-    action: "PAYMENT_VERIFIED",
-    targetType: "Order",
-    targetId: payment.orderId,
-    after: { transactionId: verified.data.transactionId },
-  });
 
   return { status: 200 };
 }

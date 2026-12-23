@@ -1,5 +1,6 @@
 import { AddressBook } from "@/components/dashboard/address-book";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
+import { BackLink } from "@/components/ui/back-link";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { MAX_ADDRESSES_PER_USER } from "@/features/addresses/constants";
@@ -26,8 +27,9 @@ export default async function AddressesPage() {
       <DashboardNav activeSection="addresses" profile={user} />
       <main
         id="main-content"
-        className="mx-auto flex w-full max-w-3xl flex-col gap-large-spacing px-base-spacing py-large-spacing"
+        className="mx-auto flex w-full max-w-4xl flex-col gap-large-spacing px-base-spacing py-large-spacing sm:px-extra-large-spacing"
       >
+        <BackLink href="/dashboard" label="Back to dashboard" />
         <header className="flex flex-col gap-small-spacing">
           <Heading as="h1" size="headline-medium">
             Addresses
@@ -40,7 +42,7 @@ export default async function AddressesPage() {
           initialAddresses={addresses}
           zones={zones.map((zone) => ({ id: zone.id, name: zone.name }))}
           areas={areas}
-          defaultPhone={user.phone ?? "+234"}
+          defaultPhone={user.phone ?? ""}
         />
       </main>
     </div>

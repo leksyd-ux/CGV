@@ -29,13 +29,7 @@ async function getAddressOwner(): Promise<Result<{ userId: string }>> {
   if (!user) {
     return { ok: false, error: "Please sign in to continue." };
   }
-  if (!user.privacyAcknowledgedAt) {
-    return {
-      ok: false,
-      error: "Please acknowledge the privacy notice before saving an address.",
-    };
-  }
-  return { ok: true, data: { userId: user.id } };
+    return { ok: true, data: { userId: user.id } };
 }
 
 export async function createAddressAction(

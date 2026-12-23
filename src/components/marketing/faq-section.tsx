@@ -2,17 +2,14 @@ import { AuthTrigger } from "@/components/auth/auth-trigger";
 import { Reveal } from "@/components/reactbits/reveal";
 import { buttonClasses } from "@/components/ui/button";
 import { MARKETING_CTA } from "@/config/site";
-import {
-  COD_CAP_KOBO,
-  FREE_DELIVERY_THRESHOLD_KOBO,
-} from "@/config/pricing";
+import { COD_CAP_KOBO, ORDER_MINIMUM_KOBO } from "@/config/pricing";
 import { formatKoboAsNaira } from "@/lib/money";
 
 const FAQ_ITEMS = [
   {
-    question: "When do you deliver?",
+    question: "How does delivery work?",
     answer:
-      "Orders placed Monday to Wednesday before 12:00 deliver on Thursday. Orders placed Wednesday after 12:00 to Friday before 12:00 deliver on Saturday. Orders placed Friday after 12:00 to Sunday deliver on Monday. All times are Lagos time. You choose an open two-hour window at checkout.",
+      "Choose your delivery zone and Local Government Area at checkout. Your delivery fee comes from that zone and is shown before you pay. We coordinate delivery using the contact number on your address.",
   },
   {
     question: "What is the difference between Kitchen and Pantry?",
@@ -21,7 +18,7 @@ const FAQ_ITEMS = [
   },
   {
     question: "How are delivery fees calculated?",
-    answer: `Delivery fees come from your Lagos delivery zone and are shown before you pay. Free delivery applies above ${formatKoboAsNaira(FREE_DELIVERY_THRESHOLD_KOBO)} combined order value.`,
+    answer: `Delivery fees come from your Lagos delivery zone and are added to your order total before you pay.`,
   },
   {
     question: "Can I pay cash on delivery?",
@@ -33,9 +30,9 @@ const FAQ_ITEMS = [
       "Online payments are handled by Flutterwave and include card, bank transfer, USSD and linked bank account. Cash on delivery is available for eligible Kitchen-only orders.",
   },
   {
-    question: "Why do I need to verify my phone number?",
+    question: "Do I need to verify my phone number?",
     answer:
-      "A verified +234 phone number is required before you complete a purchase so the K&P team can reach you about your order and delivery.",
+      "No. Your phone number is stored as a contact detail for your account and delivery address. There is no separate phone verification step.",
   },
   {
     question: "Can I mix Kitchen and Pantry in one order?",
@@ -45,12 +42,12 @@ const FAQ_ITEMS = [
   {
     question: "Where do you deliver?",
     answer:
-      "K&P currently delivers within active Lagos delivery zones. Your saved address determines availability and the delivery fee shown at checkout.",
+      "K&P delivers to the Lagos Local Government Areas configured in our active delivery zones. Your saved address determines the zone and delivery fee shown at checkout.",
   },
   {
     question: "Are there minimum orders?",
     answer:
-      "Where a Kitchen or Pantry minimum applies, it is shown before you pay. You will see the remaining amount needed at checkout.",
+      "There is one overall order minimum of " + formatKoboAsNaira(ORDER_MINIMUM_KOBO) + ". Kitchen and Pantry items both count toward it.",
   },
 ] as const;
 

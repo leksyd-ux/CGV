@@ -24,6 +24,7 @@ import {
 import type { Result } from "@/lib/result";
 import { getCurrentUserSession } from "@/server/auth/session";
 import { createSupabaseAdminClient } from "@/server/auth/supabase-admin";
+import { insertEmailNotificationOnce } from "@/server/db/notification-repository";
 import { logger } from "@/server/logger";
 
 const CLAIM_EVIDENCE_BUCKET = "claim-evidence";
@@ -96,7 +97,7 @@ async function validateAndStorePhotos(
   if (!adminClient.ok) {
     return {
       ok: false,
-      error: "Photo storage is not configured right now.",
+      error: "Photo storage is not configured. Set SUPABASE_SERVICE_ROLE_KEY (server-only) and create a private 'claim-evidence' bucket in Supabase Storage.",
     };
   }
 
@@ -111,10 +112,15 @@ async function validateAndStorePhotos(
       });
 
     if (error) {
-      logger.error("complaints.photo.upload_failed", {
-        reason: error.message,
-      });
-      return { ok: false, error: "Could not save one of your photos." };
+      logger.error("complaints.photo.upload_failed", { reason: error.message });
+      // R41: claim photos must be stored in a private bucket; do not fall back to public storage.
+      if (error.message.toLowerCase().includes("bucket") && error.message.toLowerCase().includes("not found")) {
+        return {
+          ok: false,
+          error: "Photo storage bucket 'claim-evidence' is missing. Create a PRIVATE Supabase Storage bucket named 'claim-evidence' (and keep SUPABASE_SERVICE_ROLE_KEY set).",
+        };
+      }
+      return { ok: false, error: "Could not save one of your photos. Please try again." };
     }
 
     stored.push({ photoPath: objectPath, sha256: item.sha256 });
@@ -245,6 +251,38 @@ export async function decideComplaintAction(
 
   if (!result.ok) {
     return result;
+  }
+
+  try {
+    await insertEmailNotificationOnce({
+      userId: user.id,
+      template: "COMPLAINT_DECISION",
+      payload: {
+        entityId: parsed.data.claimId,
+        status: result.data.status,
+      },
+      idempotencyKey: `COMPLAINT_DECISION:${parsed.data.claimId}:${result.data.status}:v1`,
+    });
+  } catch (err) {
+    logger.warn("complaints.decision_notification.failed", {
+      reason: err instanceof Error ? err.message : "unknown",
+    });
+  }
+
+  try {
+    await insertEmailNotificationOnce({
+      userId: user.id,
+      template: "COMPLAINT_DECISION",
+      payload: {
+        entityId: parsed.data.claimId,
+        status: result.data.status,
+      },
+      idempotencyKey: `COMPLAINT_DECISION:${parsed.data.claimId}:${result.data.status}:v1`,
+    });
+  } catch (err) {
+    logger.warn("complaints.decision_notification.failed", {
+      reason: err instanceof Error ? err.message : "unknown",
+    });
   }
 
   revalidatePath("/admin/complaints");

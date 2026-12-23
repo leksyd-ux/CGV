@@ -32,7 +32,7 @@ export function OnboardingMarketingStep({
       noValidate
     >
       <StepHeading
-        eyebrow="Step 2 of 4"
+        eyebrow="Step 1 of 3"
         title="Marketing updates"
         description="Order and delivery updates always reach you. Marketing is your choice."
       />

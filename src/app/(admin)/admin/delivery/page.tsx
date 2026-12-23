@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ZoneForm } from "@/components/admin/zone-form";
+import { BackLink } from "@/components/ui/back-link";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { getAdminZones } from "@/features/admin/delivery-service";
@@ -15,12 +16,13 @@ export default async function DeliveryPage() {
 
   return (
     <>
+      <BackLink href="/admin" label="Back to overview" />
       <header className="flex flex-col gap-small-spacing">
         <Heading as="h1" size="headline-medium">
           Delivery
         </Heading>
         <Text variant="body-medium" tone="muted">
-          Zones, fees, and the standard 2-hour delivery slots.
+          Zones, delivery fees, and Lagos LGA coverage.
         </Text>
       </header>
 
@@ -30,7 +32,7 @@ export default async function DeliveryPage() {
             Add a delivery zone
           </Heading>
           <Text variant="body-small" tone="muted">
-            Adding a zone also creates 08–10, 10–12, 12–14, 14–16, and 16–18.
+            Add delivery fees and coverage LGAs for the zone.
           </Text>
         </div>
         <ZoneForm />
@@ -69,8 +71,7 @@ export default async function DeliveryPage() {
                   </div>
                   <span className="font-body text-body-small text-text-muted">
                     Fee {formatKoboAsNaira(zone.feeKobo)} · {zone.areaCount}{" "}
-                    LGAs · {zone.windowCount} slots · {zone.addressCount}{" "}
-                    addresses
+                    LGAs · {zone.addressCount} addresses
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-small-spacing">
@@ -79,12 +80,6 @@ export default async function DeliveryPage() {
                     className="inline-flex min-h-[44px] items-center font-body text-label-large text-text underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                   >
                     Edit zone
-                  </Link>
-                  <Link
-                    href={`/admin/delivery/capacity?zone=${zone.id}`}
-                    className="inline-flex min-h-[44px] items-center font-body text-label-large text-text underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                  >
-                    Set capacity
                   </Link>
                 </div>
               </li>

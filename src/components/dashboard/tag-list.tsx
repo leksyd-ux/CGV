@@ -14,7 +14,7 @@ export function TagList({ tags }: { tags: string[] }) {
       {tags.map((tag) => (
         <li
           key={tag}
-          className="rounded-small bg-secondary-container px-small-spacing py-extra-small-spacing font-body text-label-small capitalize text-on-secondary-container"
+          className="inline-flex items-center rounded-full bg-secondary-container px-medium-spacing py-extra-small-spacing font-body text-label-small capitalize text-on-secondary-container"
         >
           {tag}
         </li>

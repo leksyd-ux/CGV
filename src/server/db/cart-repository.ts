@@ -201,3 +201,12 @@ export async function findPublishedProductForCart(
     },
   });
 }
+
+export async function clearCartByUserId(userId: string): Promise<void> {
+  const cart = await db.cart.findUnique({
+    where: { userId },
+    select: { id: true },
+  });
+  if (!cart) return;
+  await db.cartItem.deleteMany({ where: { cartId: cart.id } });
+}

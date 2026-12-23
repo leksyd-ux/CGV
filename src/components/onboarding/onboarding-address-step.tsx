@@ -67,7 +67,7 @@ export function OnboardingAddressStep({
     return (
       <div className="flex flex-col gap-base-spacing">
         <StepHeading
-          eyebrow="Step 4 of 4"
+          eyebrow="Step 3 of 3"
           title="Delivery address"
           description={`${EMPTY_ZONES_MESSAGE} You can skip this step and add an address later.`}
         />
@@ -104,7 +104,7 @@ export function OnboardingAddressStep({
       noValidate
     >
       <StepHeading
-        eyebrow="Step 4 of 4"
+        eyebrow="Step 3 of 3"
         title="Delivery address"
         description="Save your first address now, or skip and add it before checkout."
       />
@@ -227,12 +227,11 @@ export function OnboardingAddressStep({
         type="tel"
         inputMode="tel"
         autoComplete="tel"
-        label="Delivery contact phone"
+        label="Delivery contact phone (optional)"
         hint="Nigerian number starting with +234"
         value={phone}
         onChange={(event) => onPhoneChange(event.target.value)}
         error={fieldErrors.phone}
-        required
       />
 
       {error ? <OnboardingErrorBanner message={error} /> : null}

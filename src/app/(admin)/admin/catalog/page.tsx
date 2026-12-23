@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackLink } from "@/components/ui/back-link";
 import { ButtonLink } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { getAdminCatalog } from "@/features/admin/service";
@@ -25,6 +26,7 @@ export default async function AdminCatalogPage() {
 
   return (
     <>
+      <BackLink href="/admin" label="Back to overview" />
       <div className="flex flex-wrap items-end justify-between gap-small-spacing">
         <div className="flex flex-col gap-small-spacing">
           <Heading as="h1" size="headline-medium">

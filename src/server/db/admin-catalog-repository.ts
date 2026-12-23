@@ -409,3 +409,24 @@ export async function listCategoryNames(productType: ProductType) {
     orderBy: { name: "asc" },
   });
 }
+
+export async function listPendingTagsForItem(item: {
+  dishId?: string;
+  productId?: string;
+}) {
+  return db.itemTag.findMany({
+    where: {
+      status: "PENDING_REVIEW",
+      ...(item.dishId ? { dishId: item.dishId } : {}),
+      ...(item.productId ? { productId: item.productId } : {}),
+    },
+    select: {
+      id: true,
+      suggestedName: true,
+      confidence: true,
+      reasoningShort: true,
+      createdAt: true,
+    },
+    orderBy: { createdAt: "desc" },
+  });
+}

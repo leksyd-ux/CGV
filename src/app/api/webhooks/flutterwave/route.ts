@@ -24,6 +24,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+export function GET(): NextResponse {
+  return NextResponse.json({ ok: true });
+}
+
 export async function POST(request: Request): Promise<NextResponse> {
   // R9, SEC-11: validate the signature before any parsing or state change.
   const rawBody = await request.text();

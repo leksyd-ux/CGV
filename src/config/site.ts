@@ -10,7 +10,7 @@ export const SITE_NAME = "K&P";
 export const SITE_LEGAL_NAME = "Current Grace Ventures";
 export const SITE_TAGLINE = "Homemade meals & pantry goods in Lagos";
 export const SITE_DESCRIPTION =
-  "K&P by Current Grace Ventures is a Lagos household food service. Order homemade cooked bowls from the Kitchen and curated pantry goods, delivered on scheduled delivery days.";
+  "K&P by Current Grace Ventures is a Lagos household food service. Order homemade cooked bowls from the Kitchen and curated pantry goods, delivered across Lagos.";
 export const SITE_LOCALE = "en_NG";
 export const SITE_COUNTRY = "NG";
 export const SITE_CITY = "Lagos";

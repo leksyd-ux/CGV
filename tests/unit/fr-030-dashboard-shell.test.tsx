@@ -8,6 +8,7 @@ const { redirectMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
   redirect: redirectMock,
 }));
 
@@ -19,6 +20,8 @@ vi.mock("@/server/auth/supabase", () => ({
 }));
 
 import DashboardPage from "@/app/(customer)/dashboard/page";
+import { BackLink } from "@/components/ui/back-link";
+import { DeleteOrderButton } from "@/components/dashboard/delete-order-button";
 import {
   DASHBOARD_NAV_ITEMS,
   DashboardNav,
@@ -59,7 +62,7 @@ describe("R30 and DS-22 dashboard shell", () => {
     expect(html).not.toContain("₦");
   });
 
-  it("renders Account section with session fields and deferred verify-phone CTA", () => {
+  it("renders Account section with session fields and no phone verification CTA", () => {
     const html = renderToStaticMarkup(
       <AccountSection
         account={{
@@ -73,8 +76,8 @@ describe("R30 and DS-22 dashboard shell", () => {
     );
     expect(html).toContain("Adaeze");
     expect(html).toContain("adaeze@example.com");
-    expect(html).toContain("Not verified yet");
-    expect(html).toContain('href="/verify-phone"');
+    expect(html).toContain("Not added");
+    expect(html).not.toContain('href="/verify-phone"');
     expect(html).toContain("Off");
   });
 
@@ -88,5 +91,18 @@ describe("R30 and DS-22 dashboard shell", () => {
       <OrdersEmptySection state="error" />,
     );
     expect(errorHtml).toContain("Something went wrong loading this section.");
+  });
+
+  it("renders BackLink navigation and unpaid order delete button cleanly", () => {
+    const backHtml = renderToStaticMarkup(
+      <BackLink href="/dashboard" label="Back to dashboard" />,
+    );
+    expect(backHtml).toContain('href="/dashboard"');
+    expect(backHtml).toContain("Back to dashboard");
+
+    const deleteHtml = renderToStaticMarkup(
+      <DeleteOrderButton orderId="order-1" orderNumber="KP-123" />,
+    );
+    expect(deleteHtml).toContain("Delete order");
   });
 });

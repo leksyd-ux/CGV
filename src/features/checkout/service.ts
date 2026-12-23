@@ -2,9 +2,7 @@ import type { UserAddressView } from "@/features/addresses/types";
 import type { CartSummary } from "@/features/cart/types";
 import { getCartSummary } from "@/features/cart/service";
 import {
-  isCodEligible,
-  meetsCookedMinimum,
-  meetsPantryMinimum,
+  meetsOrderMinimum,
   resolveDeliveryFeeKobo,
 } from "@/features/checkout/pricing";
 import type { CheckoutPreview } from "@/features/checkout/types";
@@ -16,11 +14,12 @@ export function buildCheckoutPreview(
   cart: CartSummary,
   address: UserAddressView,
 ): CheckoutPreview {
+  // R11: WET products are cooked-side items for subtotal and routing.
   const cookedSubtotalKobo = cart.items
-    .filter((item) => item.kind === "dish")
+    .filter((item) => item.kind === "dish" || item.productType === "WET")
     .reduce((total, item) => total + item.lineTotalKobo, 0);
   const pantrySubtotalKobo = cart.items
-    .filter((item) => item.kind === "product")
+    .filter((item) => item.kind === "product" && item.productType === "DRY")
     .reduce((total, item) => total + item.lineTotalKobo, 0);
 
   const deliveryFeeKobo = resolveDeliveryFeeKobo({
@@ -39,13 +38,7 @@ export function buildCheckoutPreview(
     totalKobo,
     hasCooked: cart.hasCooked,
     hasPantry: cart.hasPantry,
-    codEligible: isCodEligible({
-      hasCooked: cart.hasCooked,
-      hasPantry: cart.hasPantry,
-      totalKobo,
-    }),
-    cookedMinimumMet: !cart.hasCooked || meetsCookedMinimum(cookedSubtotalKobo),
-    pantryMinimumMet: !cart.hasPantry || meetsPantryMinimum(pantrySubtotalKobo),
+    minimumMet: meetsOrderMinimum(cart.subtotalKobo),
     freeDelivery: deliveryFeeKobo === 0,
   };
 }

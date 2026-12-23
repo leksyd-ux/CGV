@@ -47,7 +47,7 @@ export function ZoneForm({ zone }: ZoneFormProps) {
         setName("");
         setFeeNaira("0");
         setIsActive(true);
-        setStatus("Zone added with the five standard delivery slots.");
+        setStatus("Zone added.");
       } else {
         setStatus("Zone saved.");
       }

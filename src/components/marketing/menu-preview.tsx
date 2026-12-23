@@ -78,7 +78,6 @@ export function MenuPreview({ dishes, products }: MenuPreviewProps) {
                   </p>
                   {featuredPortion ? (
                     <p className="mt-extra-small-spacing font-body text-body-small text-text-muted">
-                      {featuredPortion.label} ·{" "}
                       {formatKoboAsNaira(featuredPortion.priceKobo)}
                     </p>
                   ) : null}

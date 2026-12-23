@@ -1,10 +1,9 @@
 import { writeAudit } from "@/server/audit/write";
 import { db } from "@/server/db/client";
-import { releaseWindowCapacity } from "@/server/db/delivery-repository";
 
 /**
  * R12, MON-24: expire PENDING_PAYMENT orders whose 15-minute hold has passed
- * and return their reserved window slots. A confirmed order is never touched.
+ * and expire them. A confirmed order is never touched.
  */
 export async function releaseExpiredHolds(
   now = new Date(),
@@ -33,22 +32,10 @@ export async function releaseExpiredHolds(
       });
       if (updated.count !== 1) return false;
 
-      const subOrders = await tx.subOrder.findMany({
-        where: { orderId: order.id },
-        select: { windowId: true, scheduledDate: true },
+      await tx.payment.updateMany({
+        where: { orderId: order.id, status: "PENDING" },
+        data: { status: "FAILED" },
       });
-
-      // The customer buys one slot for the whole order; release it once.
-      const seen = new Set<string>();
-      for (const subOrder of subOrders) {
-        const key = `${subOrder.windowId}|${subOrder.scheduledDate.toISOString()}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        await releaseWindowCapacity(tx, {
-          windowId: subOrder.windowId,
-          date: subOrder.scheduledDate,
-        });
-      }
 
       await writeAudit(
         {

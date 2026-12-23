@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
+import nextDynamic from "next/dynamic";
 import { AuthDialog } from "@/components/auth/auth-dialog";
 import { DeliveryPlanSection } from "@/components/marketing/delivery-plan-section";
 import { FaqSection } from "@/components/marketing/faq-section";
@@ -12,13 +12,13 @@ import { getKitchenMenu, getPantryCatalog } from "@/features/catalog/service";
 import type { KitchenDish, PantryProduct } from "@/features/catalog/types";
 import { logger } from "@/server/logger";
 
-const ServicesSection = dynamic(() =>
+const ServicesSection = nextDynamic(() =>
   import("@/components/marketing/services-section").then(
     (mod) => mod.ServicesSection,
   ),
 );
 
-const HowItWorksSection = dynamic(() =>
+const HowItWorksSection = nextDynamic(() =>
   import("@/components/marketing/how-it-works-section").then(
     (mod) => mod.HowItWorksSection,
   ),
@@ -43,6 +43,8 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
   },
 };
+
+export const dynamic = "force-dynamic";
 
 export default async function MarketingPage() {
   let dishes: KitchenDish[] = [];

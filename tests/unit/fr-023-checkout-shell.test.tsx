@@ -43,6 +43,7 @@ const line: CartItemSummary = {
   portionId: "portion-2",
   portionLabel: "2 kg",
   maxQuantity: 10,
+  productType: null,
 };
 
 const cart: CartSummary = {
@@ -56,20 +57,6 @@ const cart: CartSummary = {
 
 const preview = buildCheckoutPreview(cart, address);
 
-const availability = {
-  date: "2026-12-19",
-  dateLabel: "Saturday, 19 Dec 2026",
-  windows: [
-    {
-      id: "window-1",
-      label: "08:00-10:00",
-      startTime: "08:00",
-      endTime: "10:00",
-      remaining: 2,
-    },
-  ],
-};
-
 describe("FR-023, FR-025 checkout payment design", () => {
   it("FR-023 shows the order summary, payment methods and a disabled place-order action", () => {
     const html = renderToStaticMarkup(
@@ -78,15 +65,11 @@ describe("FR-023, FR-025 checkout payment design", () => {
         addresses={[address]}
         initialAddressId={address.id}
         initialPreview={preview}
-        initialAvailability={availability}
-        phoneVerified={true}
       />,
     );
 
     expect(html).toContain("Delivery address");
-    expect(html).toContain("Delivery slot");
-    expect(html).toContain("08:00-10:00");
-    expect(html).toContain("Saturday, 19 Dec 2026");
+    expect(html).not.toContain("Delivery slot");
     expect(html).toContain("Home");
     expect(html).toContain("Payment method");
     expect(html).toContain("Order summary");
@@ -95,7 +78,7 @@ describe("FR-023, FR-025 checkout payment design", () => {
     expect(html).toContain("Bank transfer");
     expect(html).toContain("USSD");
     expect(html).toContain("Bank account");
-    expect(html).toContain("Cash on delivery");
+    expect(html).not.toContain("Cash on delivery");
     expect(html).toContain("Pay with a USSD code");
     expect(html).toContain("₦10,500.00");
     expect(html).toContain("Place order");
@@ -120,6 +103,7 @@ describe("FR-023, FR-025 checkout payment design", () => {
           portionId: null,
           portionLabel: null,
           maxQuantity: 5,
+          productType: "DRY",
         },
       ],
       itemCount: 2,
@@ -133,43 +117,25 @@ describe("FR-023, FR-025 checkout payment design", () => {
         addresses={[address]}
         initialAddressId={address.id}
         initialPreview={buildCheckoutPreview(mixedCart, address)}
-        initialAvailability={availability}
-        phoneVerified={true}
       />,
     );
 
     expect(html).not.toContain("Cash on delivery");
   });
 
-  it("R32 asks for phone verification before payment", () => {
+  it("does not require phone verification or a delivery slot", () => {
     const html = renderToStaticMarkup(
       <CheckoutExperience
         cart={cart}
         addresses={[address]}
         initialAddressId={address.id}
         initialPreview={preview}
-        initialAvailability={availability}
-        phoneVerified={false}
       />,
     );
 
-    expect(html).toContain("Verify your phone number before paying.");
-    expect(html).toContain('href="/verify-phone"');
-  });
-
-  it("FR-011 disables checkout until a delivery slot is chosen", () => {
-    const html = renderToStaticMarkup(
-      <CheckoutExperience
-        cart={cart}
-        addresses={[address]}
-        initialAddressId={address.id}
-        initialPreview={preview}
-        initialAvailability={null}
-        phoneVerified={true}
-      />,
-    );
-
-    expect(html).toContain("Choose a delivery slot to continue.");
-    expect(html).toContain('disabled=""');
+    expect(html).not.toContain("Verify your phone");
+    expect(html).not.toContain('href="/verify-phone"');
+    expect(html).not.toContain("Delivery slot");
+    expect(html).not.toContain('disabled=""');
   });
 });

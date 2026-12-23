@@ -3,7 +3,7 @@ import { Reveal } from "@/components/reactbits/reveal";
 
 const KITCHEN_SPECS = [
   { label: "Portions", detail: "Bowl sizes posted by the kitchen" },
-  { label: "Delivery", detail: "In-house riders in fixed windows" },
+  { label: "Delivery", detail: "In-house riders across Lagos" },
   { label: "Labels", detail: "Verified dietary and allergen tags" },
   { label: "Payment", detail: "Online checkout or cash on delivery" },
 ];
@@ -34,7 +34,7 @@ export function ServicesSection() {
           </h2>
           <p className="mt-base-spacing font-body text-body-large text-text-muted">
             K&P brings cooked meals and curated pantry staples together for
-            Lagos households, with clear labels, fixed delivery windows, and a
+            Lagos households, with clear labels, delivery to your address, and a
             single checkout.
           </p>
         </div>
@@ -51,7 +51,7 @@ export function ServicesSection() {
             </h3>
             <p className="mt-base-spacing font-body text-body-medium text-text-muted">
               Choose the bowl size posted by the kitchen, see verified dietary
-              and allergen labels, and pick an open delivery slot.
+              and allergen labels, and tell us where to deliver.
             </p>
             <dl className="mt-base-spacing divide-y divide-outline-variant">
               {KITCHEN_SPECS.map((spec) => (

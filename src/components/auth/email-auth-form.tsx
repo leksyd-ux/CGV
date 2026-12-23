@@ -18,6 +18,7 @@ import {
   resendEmailVerificationAction,
   signInWithEmailAction,
   signUpWithEmailAction,
+  verifyEmailCodeAction,
 } from "@/features/auth/actions";
 import {
   emailPasswordSchema,
@@ -63,10 +64,13 @@ export function EmailAuthForm({
   const [infoMessage, setInfoMessage] = useState<string | null>(initialNotice);
   const [touched, setTouched] = useState({ email: false, password: false });
   const [showResend, setShowResend] = useState(
-    Boolean(initialError && /confirm your email/i.test(initialError)),
+    Boolean(initialError && /confirm|not confirmed|verification code/i.test(initialError)),
   );
   const [resendPending, setResendPending] = useState(false);
   const [resendMessage, setResendMessage] = useState<string | null>(null);
+
+  const [verificationCode, setVerificationCode] = useState("");
+  const [verifyPending, setVerifyPending] = useState(false);
 
   const isSignIn = mode === "sign-in";
   const emailSchema = isSignIn
@@ -121,7 +125,7 @@ export function EmailAuthForm({
         const res = await signInAction(parsed.data);
         if (!res.ok) {
           setError(res.error);
-          if (/confirm your email/i.test(res.error)) {
+          if (/confirm|not confirmed|verification code/i.test(res.error)) {
             setShowResend(true);
           }
           return;
@@ -139,7 +143,7 @@ export function EmailAuthForm({
 
       if (res.data.needsEmailConfirmation) {
         setInfoMessage(
-          "Account created. Check your email to confirm your address, then sign in.",
+          "Account created. Enter the verification code sent to your email, then sign in.",
         );
         setShowResend(true);
         setPassword("");
@@ -176,10 +180,40 @@ export function EmailAuthForm({
         return;
       }
       setResendMessage(
-        "Confirmation email sent. Check your inbox and spam folder.",
+        "Verification code sent. Check your inbox and spam folder.",
       );
     } finally {
       setResendPending(false);
+    }
+  }
+
+  async function handleVerifyCode() {
+    if (verifyPending) return;
+    setError(null);
+    setResendMessage(null);
+    const parsedEmail = forgotPasswordSchema.safeParse({ email });
+    if (!parsedEmail.success) {
+      setError(parsedEmail.error.issues[0]?.message ?? "Enter a valid email address.");
+      return;
+    }
+    if (verificationCode.trim().length < 6) {
+      setError("Enter the code from your email.");
+      return;
+    }
+    setVerifyPending(true);
+    try {
+      const res = await verifyEmailCodeAction({
+        email: parsedEmail.data.email,
+        code: verificationCode,
+      });
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      router.push(res.data.redirectTo ?? "/dashboard");
+      router.refresh();
+    } finally {
+      setVerifyPending(false);
     }
   }
 
@@ -340,18 +374,38 @@ export function EmailAuthForm({
           {showResend ? (
             <div className="flex flex-col gap-small-spacing rounded-medium border border-outline-variant bg-surface-variant p-medium-spacing">
               <Text variant="body-small" tone="muted">
-                The confirmation link is one-time and expires. Check your spam
-                folder, then request a new link.
+                Enter the code from your email. You can also resend a new code.
               </Text>
+              <div className="flex flex-col gap-small-spacing sm:flex-row sm:items-end">
+                <div className="w-full sm:max-w-[220px]">
+                  <TextInput
+                    id="auth-email-code"
+                    name="code"
+                    label="Verification code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={verificationCode}
+                    onChange={(e) => setVerificationCode(e.target.value)}
+                    placeholder="8-digit code"
+                  />
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={verifyPending || verificationCode.trim().length < 6}
+                  onClick={handleVerifyCode}
+                >
+                  {verifyPending ? "Verifying..." : "Verify code"}
+                </Button>
+              </div>
               <Button
                 type="button"
                 variant="secondary"
                 onClick={handleResend}
                 disabled={resendPending || isPending}
+                className="self-start"
               >
-                {resendPending
-                  ? "Sending confirmation email..."
-                  : "Resend confirmation email"}
+                {resendPending ? "Sending code..." : "Resend code"}
               </Button>
               {resendMessage ? (
                 <div role="status" aria-live="polite">

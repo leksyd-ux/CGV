@@ -24,9 +24,9 @@ const user: UserProfileSummary = {
   displayId: "AABBCCDDEEFF",
   isComplaintHandler: false,
   marketingOptIn: false,
-  privacyAcknowledgedAt: new Date("2026-12-01T10:00:00.000Z"),
   marketingConsentAt: null,
   onboardingCompletedAt: new Date("2026-12-01T10:00:00.000Z"),
+  privacyAcknowledgedAt: null,
   createdAt: new Date("2026-12-01T10:00:00.000Z"),
 };
 

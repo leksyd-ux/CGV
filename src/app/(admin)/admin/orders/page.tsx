@@ -1,6 +1,7 @@
 import type { OrderStatus } from "@prisma/client";
 import Link from "next/link";
-import { CodAcceptButton } from "@/components/admin/cod-accept-button";
+
+import { BackLink } from "@/components/ui/back-link";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
@@ -8,7 +9,6 @@ import { getAdminOrders } from "@/features/admin/operations-service";
 import { lagosDayRange } from "@/lib/lagos-delivery";
 import { formatKoboAsNaira } from "@/lib/money";
 import { orderStatusLabel } from "@/lib/order-status";
-import { canManageAdmin } from "@/server/auth/roles";
 import { requireOperationsSession } from "@/server/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,6 @@ const PAYMENT_LABELS: Record<string, string> = {
   FLUTTERWAVE_TRANSFER: "Bank transfer",
   FLUTTERWAVE_USSD: "USSD",
   FLUTTERWAVE_BANK_ACCOUNT: "Bank account",
-  CASH_ON_DELIVERY: "Cash on delivery",
 };
 
 const FILTER_CLASSES =
@@ -61,7 +60,7 @@ export default async function AdminOrdersPage({
     page?: string;
   }>;
 }) {
-  const user = await requireOperationsSession();
+  await requireOperationsSession();
   const params = await searchParams;
   const status =
     params.status && STATUS_VALUES.has(params.status as OrderStatus)
@@ -78,7 +77,6 @@ export default async function AdminOrdersPage({
   });
   const { orders, total, pageSize, page: currentPage } = result;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const canAccept = canManageAdmin(user.role);
 
   function pageHref(nextPage: number): string {
     const query = new URLSearchParams();
@@ -92,13 +90,13 @@ export default async function AdminOrdersPage({
 
   return (
     <>
+      <BackLink href="/admin" label="Back to overview" />
       <header className="flex flex-col gap-small-spacing">
         <Heading as="h1" size="headline-medium">
           Orders
         </Heading>
         <Text variant="body-medium" tone="muted">
-          All customer orders, newest first. COD is confirmed only when an owner
-          accepts it.
+          All customer orders, newest first.
         </Text>
       </header>
 
@@ -178,9 +176,6 @@ export default async function AdminOrdersPage({
       ) : (
         <ul className="flex flex-col gap-small-spacing">
           {orders.map((order) => {
-            const codPending =
-              order.paymentMethod === "CASH_ON_DELIVERY" &&
-              order.status === "PENDING_PAYMENT";
             return (
               <li
                 key={order.id}
@@ -195,7 +190,7 @@ export default async function AdminOrdersPage({
                       {order.orderNumber}
                     </Link>
                     <span className="rounded-small bg-surface-variant px-small-spacing py-extra-small-spacing font-body text-label-small text-text-muted">
-                      {orderStatusLabel(order.status, { codPending })}
+                      {orderStatusLabel(order.status)}
                     </span>
                   </div>
                   <span className="font-body text-body-small text-text-muted">
@@ -222,9 +217,6 @@ export default async function AdminOrdersPage({
                   <Text variant="price-small">
                     {formatKoboAsNaira(order.totalKobo)}
                   </Text>
-                  {canAccept && codPending ? (
-                    <CodAcceptButton orderId={order.id} />
-                  ) : null}
                   <Link
                     href={`/admin/orders/${order.id}`}
                     className="inline-flex min-h-[44px] items-center font-body text-label-large text-text underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"

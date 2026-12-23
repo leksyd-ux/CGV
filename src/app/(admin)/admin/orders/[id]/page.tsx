@@ -1,13 +1,12 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { OrderStatus, SubOrderStatus } from "@prisma/client";
-import { CodAcceptButton } from "@/components/admin/cod-accept-button";
+
+import { BackLink } from "@/components/ui/back-link";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { getAdminOrder } from "@/features/admin/operations-service";
 import { formatKoboAsNaira } from "@/lib/money";
 import { orderStatusLabel } from "@/lib/order-status";
-import { canManageAdmin } from "@/server/auth/roles";
 import { requireOperationsSession } from "@/server/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +30,6 @@ const PAYMENT_LABELS: Record<string, string> = {
   FLUTTERWAVE_TRANSFER: "Bank transfer",
   FLUTTERWAVE_USSD: "USSD",
   FLUTTERWAVE_BANK_ACCOUNT: "Bank account",
-  CASH_ON_DELIVERY: "Cash on delivery",
 };
 
 const SUB_ORDER_STATUS_LABELS: Record<SubOrderStatus, string> = {
@@ -54,28 +52,17 @@ export default async function AdminOrderDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const user = await requireOperationsSession();
+  await requireOperationsSession();
   const { id } = await params;
   const order = await getAdminOrder(id);
   if (!order) notFound();
 
-  const codPending =
-    order.payment?.method === "CASH_ON_DELIVERY" &&
-    order.status === "PENDING_PAYMENT";
-  const canAccept = canManageAdmin(user.role);
-  const statusLabel = orderStatusLabel(order.status as OrderStatus, {
-    codPending,
-  });
+  const statusLabel = orderStatusLabel(order.status as OrderStatus);
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-small-spacing">
-        <Link
-          href="/admin/orders"
-          className="inline-flex min-h-[44px] items-center font-body text-label-large text-text-muted underline decoration-outline underline-offset-4 hover:text-text"
-        >
-          Back to orders
-        </Link>
+        <BackLink href="/admin/orders" label="Back to orders" />
         <Text variant="body-small" tone="muted">
           Created {DATE_TIME.format(order.createdAt)}
         </Text>
@@ -87,7 +74,7 @@ export default async function AdminOrderDetailPage({
             {order.orderNumber}
           </Heading>
           <span
-            className={`inline-flex rounded-small px-small-spacing py-extra-small-spacing font-body text-label-small ${
+            className={`inline-flex items-center rounded-full px-medium-spacing py-extra-small-spacing font-body text-label-small ${
               order.status === "CONFIRMED"
                 ? "bg-success-container text-success"
                 : order.status === "CANCELLED"
@@ -117,11 +104,17 @@ export default async function AdminOrderDetailPage({
                     subOrder.status}
                 </span>
               </div>
-              <Text variant="body-small" tone="muted">
-                {DATE_ONLY.format(subOrder.scheduledDate)} ·{" "}
-                {subOrder.windowLabel} · {subOrder.windowStart}–
-                {subOrder.windowEnd}
-              </Text>
+              {subOrder.scheduledDate && subOrder.windowLabel ? (
+                <Text variant="body-small" tone="muted">
+                  {DATE_ONLY.format(subOrder.scheduledDate)} ·{" "}
+                  {subOrder.windowLabel} · {subOrder.windowStart}–
+                  {subOrder.windowEnd}
+                </Text>
+              ) : (
+                <Text variant="body-small" tone="muted">
+                  Standard delivery
+                </Text>
+              )}
               <ul className="flex flex-col divide-y divide-outline-variant">
                 {subOrder.items.map((item) => (
                   <li
@@ -240,9 +233,7 @@ export default async function AdminOrderDetailPage({
               <span className="font-body text-body-small text-text-muted">
                 {order.address.areaName ?? order.address.area} ·{" "}
                 {order.address.zoneName}
-                {order.address.landmark
-                  ? ` · ${order.address.landmark}`
-                  : ""}
+                {order.address.landmark ? ` · ${order.address.landmark}` : ""}
               </span>
               <span className="font-body text-body-small text-text-muted">
                 Contact: {order.address.phone}
@@ -298,16 +289,7 @@ export default async function AdminOrderDetailPage({
               </Text>
             )}
 
-            {canAccept && codPending ? (
-              <div className="border-t border-outline-variant pt-base-spacing">
-                <Text variant="body-small" tone="muted">
-                  Confirm cash on delivery so the order can proceed.
-                </Text>
-                <div className="mt-small-spacing">
-                  <CodAcceptButton orderId={order.id} />
-                </div>
-              </div>
-            ) : null}
+
           </section>
 
           {order.requiresFraudReview ? (

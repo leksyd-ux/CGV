@@ -2,10 +2,9 @@ import { Text } from "@/components/ui/text";
 import type { OnboardingStep } from "@/features/onboarding/service";
 
 const STEPS = [
-  { step: 1, label: "Privacy" },
-  { step: 2, label: "Updates" },
-  { step: 3, label: "Name" },
-  { step: 4, label: "Address" },
+  { step: 1, label: "Updates" },
+  { step: 2, label: "Name" },
+  { step: 3, label: "Address" },
 ] as const satisfies ReadonlyArray<{
   step: OnboardingStep;
   label: string;

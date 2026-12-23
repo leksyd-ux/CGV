@@ -28,6 +28,7 @@ describe("FR-022 cart persistence and FR-010 quantity limits", () => {
   it("FR-022, FR-010, A-30 stores and merges a mixed cart for 30 days", async () => {
     const user = await db.user.create({
       data: {
+        displayId: randomUUID().replace(/-/g, "").slice(0, 12),
         supabaseUid: randomUUID(),
         email: `cart-${randomUUID()}@example.com`,
       },

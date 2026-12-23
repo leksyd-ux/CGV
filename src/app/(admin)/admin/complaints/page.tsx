@@ -12,7 +12,18 @@ import { requireCustomerSession } from "@/server/auth/session";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Complaints queue" };
 
-export default async function AdminComplaintsPage() {
+const DECIDED_STATUSES = new Set([
+  "APPROVED",
+  "PARTIALLY_APPROVED",
+  "REJECTED",
+  "CLOSED",
+]);
+
+export default async function AdminComplaintsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ filter?: string }>;
+}) {
   const user = await requireCustomerSession();
   const allowed =
     user.role === "SUPER_ADMIN" ||
@@ -21,7 +32,16 @@ export default async function AdminComplaintsPage() {
     redirect("/admin");
   }
 
-  const complaints = await listAdminComplaints();
+  const { filter: rawFilter } = await searchParams;
+  const filter =
+    rawFilter === "open" || rawFilter === "decided" ? rawFilter : "all";
+  const allComplaints = await listAdminComplaints();
+  const complaints =
+    filter === "open"
+      ? allComplaints.filter((item) => !DECIDED_STATUSES.has(item.status))
+      : filter === "decided"
+        ? allComplaints.filter((item) => DECIDED_STATUSES.has(item.status))
+        : allComplaints;
 
   return (
     <div className="flex flex-col gap-large-spacing">
@@ -33,6 +53,21 @@ export default async function AdminComplaintsPage() {
         <Text variant="body-medium" tone="muted">
           Unclaimed complaints appear first, ordered by 24-hour claim deadline.
         </Text>
+        <div className="flex flex-wrap gap-small-spacing pt-extra-small-spacing">
+          {(["all", "open", "decided"] as const).map((tab) => (
+            <Link
+              key={tab}
+              href={tab === "all" ? "/admin/complaints" : `/admin/complaints?filter=${tab}`}
+              className={`inline-flex min-h-[36px] items-center rounded-full px-base-spacing py-extra-small-spacing font-body text-label-medium capitalize transition-colors ${
+                filter === tab
+                  ? "bg-primary text-on-primary"
+                  : "border border-outline-variant bg-surface text-text hover:bg-surface-variant"
+              }`}
+            >
+              {tab}
+            </Link>
+          ))}
+        </div>
       </header>
 
       {complaints.length === 0 ? (
@@ -62,21 +97,27 @@ export default async function AdminComplaintsPage() {
                   </Text>
                 </div>
                 <div className="flex flex-wrap gap-small-spacing">
-                  <span
-                    className={`inline-flex items-center rounded-full px-medium-spacing py-extra-small-spacing font-body text-label-small ${
-                      item.isClaimOverdue
-                        ? "bg-error-container text-on-error-container"
-                        : item.claimedById
-                          ? "bg-success-container text-success"
-                          : "bg-primary-container text-on-primary-container"
-                    }`}
-                  >
-                    {item.claimedById
-                      ? "Claimed"
-                      : item.isClaimOverdue
-                        ? "Claim overdue"
-                        : `${Math.max(0, item.hoursUntilClaimDeadline)}h left to claim`}
-                  </span>
+                  {DECIDED_STATUSES.has(item.status) ? (
+                    <span className="inline-flex items-center rounded-full bg-secondary-container px-medium-spacing py-extra-small-spacing font-body text-label-small text-on-secondary-container">
+                      Decided · {item.status.replaceAll("_", " ")}
+                    </span>
+                  ) : (
+                    <span
+                      className={`inline-flex items-center rounded-full px-medium-spacing py-extra-small-spacing font-body text-label-small ${
+                        item.isClaimOverdue
+                          ? "bg-error-container text-on-error-container"
+                          : item.claimedById
+                            ? "bg-success-container text-success"
+                            : "bg-primary-container text-on-primary-container"
+                      }`}
+                    >
+                      {item.claimedById
+                        ? "Claimed"
+                        : item.isClaimOverdue
+                          ? "Claim overdue"
+                          : `${Math.max(0, item.hoursUntilClaimDeadline)}h left to claim`}
+                    </span>
+                  )}
                   {item.priority === "HIGH" ? (
                     <span className="inline-flex items-center rounded-full bg-error-container px-medium-spacing py-extra-small-spacing font-body text-label-small text-on-error-container">
                       High priority

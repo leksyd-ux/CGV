@@ -108,7 +108,7 @@ describe("FR-001 and FR-002 auth schemas", () => {
         configuredUrl: "https://cgv.example.com/",
         host: "localhost:3100",
       }),
-    ).toBe("https://cgv.example.com");
+    ).toBe("http://localhost:3100");
 
     expect(
       resolveAppOrigin({

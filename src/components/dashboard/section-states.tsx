@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { ProfileAvatar } from "@/components/dashboard/profile-avatar";
-import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
@@ -14,7 +13,6 @@ export type AccountSnapshot = {
   phone: string | null;
   phoneVerifiedAt: Date | null;
   marketingOptIn: boolean;
-  privacyAcknowledgedAt?: Date | null;
   createdAt?: Date | null;
   emailVerifiedAt?: Date | null;
 };
@@ -138,10 +136,8 @@ export function AccountSection({
   addressCount?: number;
   state?: ViewState;
 }) {
-  const isPhoneVerified = Boolean(account.phone && account.phoneVerifiedAt);
   const isEmailVerified = Boolean(account.emailVerifiedAt);
   const memberSince = formatProfileDate(account.createdAt);
-  const privacyAcknowledged = formatProfileDate(account.privacyAcknowledgedAt);
 
   return (
     <SectionStateFrame
@@ -185,31 +181,10 @@ export function AccountSection({
             </span>
           </AccountDetailRow>
           <AccountDetailRow label="Phone">
-            {isPhoneVerified && account.phone ? (
-              <span className="inline-flex flex-wrap items-center gap-small-spacing">
-                <span>{account.phone}</span>
-                <span className="inline-flex items-center rounded-small bg-success-container px-small-spacing py-extra-small-spacing font-body text-label-small text-success">
-                  Verified
-                </span>
-              </span>
-            ) : (
-              <span className="inline-flex flex-wrap items-center gap-small-spacing sm:justify-end">
-                <span>
-                  Not verified yet (required before completing a purchase)
-                </span>
-                <ButtonLink href="/verify-phone" variant="secondary">
-                  Verify phone
-                </ButtonLink>
-              </span>
-            )}
+            {account.phone ?? "Not added"}
           </AccountDetailRow>
           <AccountDetailRow label="Marketing updates">
             {account.marketingOptIn ? "On" : "Off"}
-          </AccountDetailRow>
-          <AccountDetailRow label="Privacy notice">
-            {privacyAcknowledged
-              ? `Acknowledged ${privacyAcknowledged}`
-              : "Not acknowledged yet"}
           </AccountDetailRow>
           {memberSince ? (
             <AccountDetailRow label="Member since">

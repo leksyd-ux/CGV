@@ -94,6 +94,64 @@ export function createFlutterwaveGateway(): FlutterwaveGateway {
       }
     },
 
+    async verifyTransactionByReference(txRef: string) {
+      if (!secret) {
+        return { ok: false, error: "Flutterwave is not configured yet." };
+      }
+
+      try {
+        const response = await fetch(
+          `${base}/transactions/verify_by_reference?tx_ref=${encodeURIComponent(txRef)}`,
+          {
+            headers: { Authorization: `Bearer ${secret}` },
+            signal: AbortSignal.timeout(TIMEOUT_MS),
+          },
+        );
+
+        const payload: unknown = await response.json().catch(() => null);
+        const data = readData(payload);
+        const status = data ? readString(data, "status") : null;
+        const returnedTxRef = data ? readString(data, "tx_ref") : null;
+        const amount = data ? readNumber(data, "amount") : null;
+        const id = data ? readNumber(data, "id") : null;
+
+        if (
+          !response.ok ||
+          !status ||
+          !returnedTxRef ||
+          amount === null ||
+          id === null
+        ) {
+          logger.warn("flutterwave.verify_by_reference.failed", {
+            status: response.status,
+          });
+          return { ok: false, error: "Could not verify the payment." };
+        }
+
+        const normalized: VerifiedTransaction["status"] =
+          status === "successful"
+            ? "successful"
+            : status === "failed"
+              ? "failed"
+              : "pending";
+
+        return {
+          ok: true,
+          data: {
+            status: normalized,
+            txRef: returnedTxRef,
+            amountKobo: Math.round(amount * 100),
+            transactionId: String(id),
+          },
+        };
+      } catch (error) {
+        logger.warn("flutterwave.verify_by_reference.failed", {
+          reason: error instanceof Error ? error.name : "unknown",
+        });
+        return { ok: false, error: "Could not reach the payment provider." };
+      }
+    },
+
     async verifyTransaction(transactionId: string) {
       if (!secret) {
         return { ok: false, error: "Flutterwave is not configured yet." };

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { GrantAdminForm } from "@/components/admin/grant-admin-form";
+import { BackLink } from "@/components/ui/back-link";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { isOwner } from "@/server/auth/roles";
@@ -16,6 +17,7 @@ export default async function StaffPage() {
 
   return (
     <div className="flex flex-col gap-large-spacing">
+      <BackLink href="/admin" label="Back to overview" />
       <header className="flex flex-col gap-small-spacing">
         <Heading as="h1" size="headline-medium">
           Staff access

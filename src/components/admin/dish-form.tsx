@@ -203,7 +203,7 @@ export function DishForm({ dish }: DishFormProps) {
           Bowl sizes and prices
         </legend>
         <p className="font-body text-body-small text-text-muted">
-          Use the topperware size, for example 1 L or 2.5 L. The server stores
+          Use the topperware size, for example 1 ltr or 2.5 ltr. The server stores
           prices in kobo.
         </p>
 
@@ -219,7 +219,7 @@ export function DishForm({ dish }: DishFormProps) {
               onChange={(event) =>
                 updatePortion(portion.key, "label", event.target.value)
               }
-              placeholder="2.5 L"
+              placeholder="2.5 ltr"
               maxLength={50}
               required
             />

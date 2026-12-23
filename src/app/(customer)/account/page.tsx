@@ -1,6 +1,12 @@
-import { AccountNameForm, MarketingPreferenceForm } from "@/components/account/profile-forms";
+import { DeleteAccountForm } from "@/components/account/delete-account-form";
+import {
+  AccountNameForm,
+  AccountPhoneForm,
+  MarketingPreferenceForm,
+} from "@/components/account/profile-forms";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { ProfileAvatar } from "@/components/dashboard/profile-avatar";
+import { BackLink } from "@/components/ui/back-link";
 import { ButtonLink } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
@@ -41,9 +47,7 @@ export default async function AccountPage() {
   const user = await requireCustomerSession();
   const addressCount = await countUserAddresses(user.id);
   const emailVerified = Boolean(user.emailVerifiedAt);
-  const phoneVerified = Boolean(user.phone && user.phoneVerifiedAt);
   const memberSince = formatProfileDate(user.createdAt);
-  const privacyAcknowledged = formatProfileDate(user.privacyAcknowledgedAt);
 
   return (
     <div className="min-h-screen bg-background">
@@ -52,13 +56,10 @@ export default async function AccountPage() {
         id="main-content"
         className="mx-auto flex w-full max-w-5xl flex-col gap-large-spacing px-base-spacing py-large-spacing sm:px-extra-large-spacing"
       >
+        <BackLink href="/dashboard" label="Back to dashboard" />
         <header className="flex flex-wrap items-end justify-between gap-base-spacing border-b border-outline-variant pb-large-spacing">
           <div className="flex items-center gap-base-spacing">
-            <ProfileAvatar
-              name={user.name}
-              email={user.email}
-              size="large"
-            />
+            <ProfileAvatar name={user.name} email={user.email} size="large" />
             <div className="flex min-w-0 flex-col gap-extra-small-spacing">
               <p className="font-body text-label-small uppercase text-secondary">
                 Account settings
@@ -81,7 +82,7 @@ export default async function AccountPage() {
         <div className="grid gap-large-spacing lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
           <nav
             aria-label="Account sections"
-            className="flex flex-row flex-wrap gap-extra-small-spacing border-b border-outline-variant pb-small-spacing lg:sticky lg:top-24 lg:flex-col lg:border-b-0 lg:border-r lg:pb-0 lg:pr-base-spacing"
+            className="flex flex-row flex-wrap gap-extra-small-spacing border-b border-outline-variant pb-small-spacing lg:sticky lg:top-32 lg:flex-col lg:border-b-0 lg:border-r lg:pb-0 lg:pr-base-spacing"
           >
             <a href="#profile" className={SECTION_LINK_CLASSES}>
               Profile
@@ -97,6 +98,9 @@ export default async function AccountPage() {
             </a>
             <a href="#addresses" className={SECTION_LINK_CLASSES}>
               Addresses
+            </a>
+            <a href="#delete-account" className={SECTION_LINK_CLASSES}>
+              Delete account
             </a>
           </nav>
 
@@ -125,7 +129,9 @@ export default async function AccountPage() {
 
               <dl className="flex flex-col divide-y divide-outline-variant">
                 <div className="flex flex-col gap-small-spacing py-small-spacing first:pt-0 sm:flex-row sm:items-center sm:justify-between">
-                  <dt className="font-body text-label-large text-text">Email</dt>
+                  <dt className="font-body text-label-large text-text">
+                    Email
+                  </dt>
                   <dd className="flex flex-wrap items-center gap-small-spacing">
                     <span className="font-body text-body-medium text-text">
                       {user.email ?? "Not set"}
@@ -136,21 +142,12 @@ export default async function AccountPage() {
                     />
                   </dd>
                 </div>
-                <div className="flex flex-col gap-small-spacing py-small-spacing last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-                  <dt className="font-body text-label-large text-text">Phone</dt>
-                  <dd className="flex flex-wrap items-center gap-small-spacing">
-                    <span className="font-body text-body-medium text-text">
-                      {user.phone ?? "Not added"}
-                    </span>
-                    <StatusBadge
-                      verified={phoneVerified}
-                      label={phoneVerified ? "Verified" : "Not verified"}
-                    />
-                    {!phoneVerified ? (
-                      <ButtonLink href="/verify-phone" variant="secondary">
-                        Verify phone
-                      </ButtonLink>
-                    ) : null}
+                <div className="flex flex-col gap-base-spacing py-small-spacing last:pb-0">
+                  <dt className="font-body text-label-large text-text">
+                    Phone
+                  </dt>
+                  <dd>
+                    <AccountPhoneForm initialPhone={user.phone} />
                   </dd>
                 </div>
               </dl>
@@ -162,20 +159,10 @@ export default async function AccountPage() {
                   Preferences
                 </Heading>
                 <Text variant="body-small" tone="muted">
-                  Control optional updates and see your privacy acknowledgment.
+                  Control optional updates.
                 </Text>
               </div>
               <MarketingPreferenceForm initialOptIn={user.marketingOptIn} />
-              <div className="flex flex-col gap-extra-small-spacing border-t border-outline-variant pt-base-spacing">
-                <span className="font-body text-label-large text-text">
-                  Privacy notice
-                </span>
-                <Text variant="body-small" tone="muted">
-                  {privacyAcknowledged
-                    ? `Acknowledged on ${privacyAcknowledged}`
-                    : "Not acknowledged yet"}
-                </Text>
-              </div>
             </section>
 
             <section id="security" className={SECTION_CLASSES}>
@@ -192,11 +179,6 @@ export default async function AccountPage() {
                 <ButtonLink href="/forgot-password" variant="secondary">
                   Reset password
                 </ButtonLink>
-                {!phoneVerified ? (
-                  <ButtonLink href="/verify-phone" variant="secondary">
-                    Verify phone
-                  </ButtonLink>
-                ) : null}
               </div>
             </section>
 
@@ -216,6 +198,18 @@ export default async function AccountPage() {
                   Manage addresses
                 </ButtonLink>
               </div>
+            </section>
+
+            <section id="delete-account" className={SECTION_CLASSES}>
+              <div className="flex flex-col gap-extra-small-spacing">
+                <Heading as="h2" size="title-large">
+                  Delete account
+                </Heading>
+                <Text variant="body-small" tone="muted">
+                  You can request deletion of your personal data at any time.
+                </Text>
+              </div>
+              <DeleteAccountForm />
             </section>
           </div>
         </div>

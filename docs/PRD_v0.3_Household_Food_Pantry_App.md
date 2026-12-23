@@ -123,7 +123,7 @@ The MVP explicitly does not include the following:
 
 | ID | Requirement | Priority | Acceptance Criteria |
 | --- | --- | --- | --- |
-| FR-001 | The system lets a user register and sign in with email and password through Supabase Auth (no SSO). | Must | Valid email and strong password (8 to 128 characters) start Supabase Auth email/password sign-up or sign-in. Invalid credentials return a clear generic error. |
+| FR-001 | The system lets a user register and sign in with email and password through Supabase Auth (no SSO). | Must | Valid email and strong password (8 to 128 characters) start Supabase Auth email/password sign-up or sign-in. Invalid credentials return a clear generic error. If a signed-in session has no `email_confirmed_at`, customer screens remain usable but order creation is rejected on the server until the email is verified. |
 | FR-002 | The system requires a verified Nigerian mobile number (+234 format) via a 6-digit SMS OTP through Supabase Auth before completing a purchase. | Must | Numbers not starting with +234 are rejected with a clear error. Checkout gates purchase completion behind a verify-phone CTA until `User.phoneVerifiedAt` is set. OTP expires after 5 minutes. SMS delivery speed is tracked as measure M1 in Section 11, not as an acceptance test. |
 | FR-003 | The system locks login and OTP verification attempts after repeated failures. | Must | 5 failed login or OTP entries within 15 minutes block the account/number for 30 minutes. Counters are kept in the RateLimit table. |
 | FR-004 | The system lets a user add, edit, and delete delivery addresses. | Must | Up to 5 addresses per user. Each stores label, area, street, landmark (optional), phone, and delivery zone. |

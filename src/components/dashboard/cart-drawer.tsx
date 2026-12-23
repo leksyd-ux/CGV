@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { QuantityStepper } from "@/components/dashboard/quantity-stepper";
 import { ButtonLink } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
@@ -12,6 +14,7 @@ type CartDrawerProps = {
   pending: boolean;
   onSetQuantity: (cartItemId: string, quantity: number) => void;
   onRemove: (cartItemId: string) => void;
+  onClear: () => void;
 };
 
 function CartItemRow({
@@ -70,7 +73,10 @@ export function CartDrawer({
   pending,
   onSetQuantity,
   onRemove,
+  onClear,
 }: CartDrawerProps) {
+  const [confirmClear, setConfirmClear] = useState(false);
+
   if (cart.items.length === 0) {
     return (
       <div className="rounded-large border border-dashed border-outline-variant bg-surface px-extra-large-spacing py-very-large-spacing text-center">
@@ -92,6 +98,47 @@ export function CartDrawer({
 
   return (
     <div className="flex flex-col gap-base-spacing">
+      <div className="flex flex-wrap items-center justify-between gap-small-spacing">
+        <Text variant="body-small" tone="muted">
+          {cart.itemCount} {cart.itemCount === 1 ? "item" : "items"}
+        </Text>
+        {confirmClear ? (
+          <div className="flex flex-wrap items-center gap-small-spacing">
+            <Text variant="body-small" tone="error">
+              Clear all items?
+            </Text>
+            <button
+              type="button"
+              onClick={() => setConfirmClear(false)}
+              disabled={pending}
+              className="inline-flex min-h-[44px] items-center font-body text-label-medium text-text-muted underline-offset-4 hover:underline disabled:cursor-not-allowed"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmClear(false);
+                onClear();
+              }}
+              disabled={pending}
+              className="inline-flex min-h-[44px] items-center font-body text-label-medium text-error underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:text-disabled-text"
+            >
+              Clear cart
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmClear(true)}
+            disabled={pending}
+            className="inline-flex min-h-[44px] items-center font-body text-label-medium text-error underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:text-disabled-text"
+          >
+            Clear cart
+          </button>
+        )}
+      </div>
+
       <ul className="flex flex-col gap-small-spacing">
         {cart.items.map((item) => (
           <CartItemRow

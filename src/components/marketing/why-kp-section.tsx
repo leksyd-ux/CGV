@@ -1,25 +1,24 @@
 import { Reveal } from "@/components/reactbits/reveal";
 import {
+  BankIcon,
   BowlIcon,
-  CalendarIcon,
   CashIcon,
   CheckIcon,
-  ClockIcon,
   PinIcon,
 } from "@/components/ui/icons";
 
 const REASONS = [
   {
-    title: "Delivery days you can plan around",
+    title: "Delivered to your Lagos address",
     detail:
-      "Orders are grouped into Thursday, Saturday and Monday deliveries, with clear cutoffs before you order.",
-    icon: <CalendarIcon className="h-5 w-5" />,
+      "Choose your delivery zone and Local Government Area at checkout. Your address is saved for next time.",
+    icon: <PinIcon className="h-5 w-5" />,
   },
   {
-    title: "A two-hour window you choose",
+    title: "One clear delivery fee",
     detail:
-      "Pick an open delivery window at checkout. Capacity is checked for your delivery date, not promised loosely.",
-    icon: <ClockIcon className="h-5 w-5" />,
+      "Your fee comes from your delivery zone and is shown before you pay.",
+    icon: <BankIcon className="h-5 w-5" />,
   },
   {
     title: "One cart for both services",

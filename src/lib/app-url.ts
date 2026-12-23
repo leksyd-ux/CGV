@@ -22,20 +22,22 @@ function isLocalHost(host: string): boolean {
 /** Resolve the active origin for auth callback links from env or request headers. */
 export function resolveAppOrigin(input: AppOriginInput): string {
   const configured = input.configuredUrl?.trim().replace(/\/$/, "");
+  const host =
+    firstHeaderValue(input.forwardedHost) ?? firstHeaderValue(input.host);
+  if (host && isLocalHost(host)) {
+    const rawProto = firstHeaderValue(input.forwardedProto);
+    const proto = rawProto === "https" ? "https" : "http";
+    return `${proto}://${host}`;
+  }
+
   if (configured) {
     return configured;
   }
 
-  const host =
-    firstHeaderValue(input.forwardedHost) ?? firstHeaderValue(input.host);
   if (host) {
     const rawProto = firstHeaderValue(input.forwardedProto);
     const proto =
-      rawProto === "http" || rawProto === "https"
-        ? rawProto
-        : isLocalHost(host)
-          ? "http"
-          : "https";
+      rawProto === "http" || rawProto === "https" ? rawProto : "https";
     return `${proto}://${host}`;
   }
 

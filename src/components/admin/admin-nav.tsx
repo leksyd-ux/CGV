@@ -1,12 +1,15 @@
 import type { Role } from "@prisma/client";
 import Link from "next/link";
+import { AdminMenu } from "@/components/admin/admin-menu";
 import { Logo } from "@/components/brand/logo";
-import { Button } from "@/components/ui/button";
-import { signOutAction } from "@/features/auth/actions";
-import { canManageAdmin, canManageOperations, isOwner } from "@/server/auth/roles";
+import {
+  canManageAdmin,
+  canManageOperations,
+  isOwner,
+} from "@/server/auth/roles";
 
 const LINK_CLASSES =
-  "inline-flex min-h-[44px] items-center rounded-medium px-base-spacing py-small-spacing font-body text-label-large text-text hover:bg-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
+  "inline-flex min-h-[44px] items-center rounded-full border border-outline-variant bg-background px-base-spacing py-small-spacing font-body text-label-large text-text transition-colors hover:border-outline hover:bg-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
 
 export function AdminNav({ name, role }: { name: string | null; role: Role }) {
   const links = [
@@ -20,6 +23,7 @@ export function AdminNav({ name, role }: { name: string | null; role: Role }) {
   }
 
   if (canManageAdmin(role)) {
+    links.push({ href: "/admin/complaints", label: "Complaints" });
     links.push({ href: "/admin/audit", label: "Audit" });
     links.push({ href: "/admin/incidents", label: "Incidents" });
   }
@@ -32,34 +36,31 @@ export function AdminNav({ name, role }: { name: string | null; role: Role }) {
     <header className="w-full border-b border-outline-variant bg-surface">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-small-spacing px-base-spacing py-small-spacing">
         <div className="flex items-center justify-between gap-small-spacing">
-          <Logo href="/admin" />
-          <div className="flex items-center gap-medium-spacing">
-            <span className="hidden font-body text-body-small text-text-muted sm:inline">
-              {name ?? "Staff"}
-            </span>
-            <form action={signOutAction}>
-              <Button type="submit" variant="secondary">
-                Sign out
-              </Button>
-            </form>
-          </div>
+          <Logo href="/admin" size="compact" />
+          <AdminMenu
+            name={name}
+            roleLabel={role.replaceAll("_", " ")}
+            links={links}
+          />
         </div>
 
         <nav
           aria-label="Admin sections"
-          className="flex flex-wrap items-center gap-small-spacing"
+          className="hidden flex-wrap items-center gap-small-spacing md:flex"
         >
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} className={LINK_CLASSES}>
-              {link.label}
-            </Link>
-          ))}
-          <Link
-            href="/dashboard"
-            className="inline-flex min-h-[44px] items-center rounded-medium px-base-spacing py-small-spacing font-body text-label-large text-text-muted hover:bg-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-          >
-            Customer view
+          <Link href="/admin" className={LINK_CLASSES}>
+            Overview
           </Link>
+          {canManageAdmin(role) ? (
+            <>
+              <Link href="/admin/complaints" className={LINK_CLASSES}>
+                Complaints
+              </Link>
+              <Link href="/admin/incidents" className={LINK_CLASSES}>
+                Incidents
+              </Link>
+            </>
+          ) : null}
         </nav>
       </div>
     </header>

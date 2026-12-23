@@ -19,6 +19,6 @@ export type AddressInput = {
   areaId?: string;
   street: string;
   landmark?: string;
-  phone: string;
+  phone?: string;
   zoneId: string;
 };

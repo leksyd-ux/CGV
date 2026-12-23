@@ -82,7 +82,7 @@ export async function updateUserAddress(
       areaId: input.areaId || null,
       street: input.street,
       landmark: input.landmark || null,
-      phone: input.phone,
+      phone: input.phone ?? "",
       zoneId: input.zoneId,
     },
   });

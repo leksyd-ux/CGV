@@ -199,9 +199,6 @@ export async function createAdminZone(
       select: { id: true },
     });
 
-    // The owner-approved standard slots are created with the zone (FR-039).
-    await seedStandardWindows(tx, zone.id);
-
     await writeAudit(
       {
         actorType: "USER",

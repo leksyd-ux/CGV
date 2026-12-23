@@ -499,8 +499,9 @@ All entries below were **approved by product owner** on 2026-12-21:
 | D-C5 | Status labels: "Under review" for SUBMITTED, ASSESSED, IN_REVIEW, MORE_EVIDENCE_REQUESTED. "Approved" for APPROVED and PARTIALLY_APPROVED. "Rejected" for REJECTED. CLOSED shows "Approved" or "Rejected" from the final decision. | 2026-12-21 | Approved by product owner |
 | D-C6 | The AI summary runs only when `AI_COMPLAINTS_ENABLED=true`. It is off by default. Turning it on needs Q28 answered in writing (AIP-29). | 2026-12-21 | Approved by product owner |
 | D-C7 | Customer ID is a random display ID, never the database UUID (SEC-16). | 2026-12-21 | Approved by product owner |
+| D-C9 | Q28 cross-border AI transfer (NDPA 2023) approved by product owner on 2026-12-23 for complaint-summary advisory only (DeepSeek OpenAI-compatible API). Payload minimized per R25/AIP-06 (no name/phone/address/location/payment). AI is advisory only and never decides refund/status (R22/R23). | 2026-12-23 | Approved by product owner (chat) |
 | D-C8 | Designated admin is a flag on the admin account, granted only by a super admin (same pattern as FR-043). | 2026-12-21 | Approved by product owner |
 
 - **Q24 (complaint reviewers and hours):** `PLACEHOLDER(Q24)` — pending confirmation of named reviewers and daily review hours.
-- **Q28 (cross-border AI transfer under NDPA 2023):** `PLACEHOLDER(Q28)` — not yet approved in writing. `AI_COMPLAINTS_ENABLED` remains off (`AIP-29`).
+- **Q28 (cross-border AI transfer under NDPA 2023):** Approved by product owner on 2026-12-23 for complaint-summary advisory use with DeepSeek (minimized payload per R25). `AI_COMPLAINTS_ENABLED` may be enabled only with configured `AI_MODEL`/`AI_API_KEY`/`AI_BASE_URL`; AI remains advisory (D-C9/AIP-29).
 - **Q33 (public holidays for business-day deadlines):** `PLACEHOLDER(Q33)` — pending official holiday list configuration.

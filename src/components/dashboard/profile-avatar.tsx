@@ -11,15 +11,7 @@ export function getProfileInitials(
 ): string {
   const trimmedName = name?.trim();
   if (trimmedName) {
-    const initials = trimmedName
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("");
-    if (initials) {
-      return initials.toUpperCase();
-    }
+    return trimmedName[0] ? trimmedName[0].toUpperCase() : "?";
   }
 
   const emailInitial = email?.trim()[0];

@@ -10,9 +10,7 @@ export type CheckoutPreview = {
   totalKobo: number;
   hasCooked: boolean;
   hasPantry: boolean;
-  codEligible: boolean;
-  cookedMinimumMet: boolean;
-  pantryMinimumMet: boolean;
+  minimumMet: boolean;
   freeDelivery: boolean;
 };
 
@@ -36,12 +34,10 @@ export type PlacedOrder = {
   totalKobo: number;
   paymentMethod: PaymentMethodKey;
   paymentLink: string | null;
-  requiresAdminAcceptance: boolean;
 };
 
 export type PaymentMethodKey =
   | "FLUTTERWAVE_CARD"
   | "FLUTTERWAVE_TRANSFER"
   | "FLUTTERWAVE_USSD"
-  | "FLUTTERWAVE_BANK_ACCOUNT"
-  | "CASH_ON_DELIVERY";
+  | "FLUTTERWAVE_BANK_ACCOUNT";

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { sanitizeNextPath } from "@/lib/app-url";
+import { queueWelcomeSignupEmail } from "@/features/notifications/service";
+import { resolveAppOrigin, sanitizeNextPath } from "@/lib/app-url";
 import { writeAuditBestEffort } from "@/server/audit/write";
 import { resolveOnboardingCompleted } from "@/server/auth/session";
 import { createSupabaseRouteHandlerClient } from "@/server/auth/supabase";
@@ -25,7 +26,14 @@ function isSupportedEmailOtpType(
 }
 
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  const origin = resolveAppOrigin({
+    configuredUrl: process.env.NEXT_PUBLIC_APP_URL,
+    forwardedProto: request.headers.get("x-forwarded-proto"),
+    forwardedHost: request.headers.get("x-forwarded-host"),
+    host: request.headers.get("host"),
+    origin: request.headers.get("origin"),
+  });
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type");
@@ -97,6 +105,16 @@ export async function GET(request: NextRequest) {
             targetType: "User",
             targetId: profileRes.data.id,
           });
+
+          const welcomeRes = await queueWelcomeSignupEmail({
+            userId: profileRes.data.id,
+            supabaseUid: authUser.id,
+          });
+          if (!welcomeRes.ok) {
+            logger.warn("auth.callback.welcome_queue_failed", {
+              reason: welcomeRes.error,
+            });
+          }
         }
 
         const onboardingCompleted = await resolveOnboardingCompleted(

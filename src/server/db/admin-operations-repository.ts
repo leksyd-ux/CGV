@@ -125,12 +125,12 @@ export type AdminOrderDetail = {
     id: string;
     type: string;
     status: string;
-    scheduledDate: Date;
+    scheduledDate: Date | null;
     subtotalKobo: number;
     notes: string | null;
-    windowLabel: string;
-    windowStart: string;
-    windowEnd: string;
+    windowLabel: string | null;
+    windowStart: string | null;
+    windowEnd: string | null;
     items: Array<{
       id: string;
       name: string;
@@ -245,9 +245,13 @@ export async function findAdminOrderById(
       scheduledDate: subOrder.scheduledDate,
       subtotalKobo: subOrder.subtotalKobo,
       notes: subOrder.notes,
-      windowLabel: subOrder.window.label,
-      windowStart: subOrder.window.startTime.toISOString().slice(11, 16),
-      windowEnd: subOrder.window.endTime.toISOString().slice(11, 16),
+      windowLabel: subOrder.window?.label ?? null,
+      windowStart: subOrder.window
+        ? subOrder.window.startTime.toISOString().slice(11, 16)
+        : null,
+      windowEnd: subOrder.window
+        ? subOrder.window.endTime.toISOString().slice(11, 16)
+        : null,
       items: subOrder.items.map((item) => ({
         id: item.id,
         name:

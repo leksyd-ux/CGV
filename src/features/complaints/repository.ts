@@ -651,7 +651,7 @@ export async function recordComplaintDecision(input: {
     );
 
     return { ok: true, data: { status: nextStatus, refundId } };
-  });
+  }, { timeout: 15000, maxWait: 10000 });
 }
 
 /** C4.5: Flag unclaimed/undecided overdue complaints to every SUPER_ADMIN. */

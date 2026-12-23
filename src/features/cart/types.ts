@@ -51,6 +51,7 @@ export type CartItemSummary = {
   portionId: string | null;
   portionLabel: string | null;
   maxQuantity: number;
+  productType: "DRY" | "WET" | null;
 };
 
 export type CartSummary = {

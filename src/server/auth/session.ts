@@ -52,11 +52,22 @@ export const getCurrentUserSession = cache(
       }
 
       const onboardingCompleted = await resolveOnboardingCompleted(profile);
-      const emailConfirmedAt =
+      let emailConfirmedAt: string | null =
         typeof data.claims.email_confirmed_at === "string"
           ? data.claims.email_confirmed_at
           : null;
-      const emailVerifiedAt = emailConfirmedAt ? new Date(emailConfirmedAt) : null;
+
+      // Supabase JWT claims do not include email_confirmed_at; read it live from auth.getUser().
+      if (!emailConfirmedAt) {
+        const userResult = await clientResult.data.auth.getUser();
+        if (!userResult.error && userResult.data.user?.email_confirmed_at) {
+          emailConfirmedAt = userResult.data.user.email_confirmed_at;
+        }
+      }
+
+      const emailVerifiedAt = emailConfirmedAt
+        ? new Date(emailConfirmedAt)
+        : null;
 
       return { ...profile, onboardingCompleted, emailVerifiedAt };
     } catch (err) {

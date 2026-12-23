@@ -159,7 +159,7 @@ describe("FR-022, FR-010, FR-013 cart rules", () => {
     expect(store.createCartItem).not.toHaveBeenCalled();
   });
 
-  it("R11 refuses to put a WET product in the Pantry cart", async () => {
+  it("R11 allows a WET product in cart and marks it as cooked-side", async () => {
     const store = createStore({
       findPublishedProductForCart: vi.fn(async () => ({
         ...product,
@@ -172,7 +172,11 @@ describe("FR-022, FR-010, FR-013 cart rules", () => {
       store,
     );
 
-    expect(result.ok).toBe(false);
-    expect(store.findOrCreateCart).not.toHaveBeenCalled();
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.hasCooked).toBe(true);
+      expect(result.data.hasPantry).toBe(false);
+      expect(result.data.items[0]?.productType).toBe("WET");
+    }
   });
 });

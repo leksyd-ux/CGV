@@ -10,6 +10,7 @@ import type {
 } from "@/features/cart/types";
 import type { Result } from "@/lib/result";
 import {
+  clearCartByUserId,
   createCartItem,
   deleteCartItem,
   findCartByUserId,
@@ -27,6 +28,7 @@ export type CartStore = {
   createCartItem: typeof createCartItem;
   updateCartItemQuantity: typeof updateCartItemQuantity;
   deleteCartItem: typeof deleteCartItem;
+  clearCartByUserId?: typeof clearCartByUserId;
   findPublishedDishForCart: typeof findPublishedDishForCart;
   findPublishedProductForCart: typeof findPublishedProductForCart;
 };
@@ -38,6 +40,7 @@ const defaultStore: CartStore = {
   createCartItem,
   updateCartItemQuantity,
   deleteCartItem,
+  clearCartByUserId,
   findPublishedDishForCart,
   findPublishedProductForCart,
 };
@@ -75,6 +78,7 @@ export function toCartSummary(cart: CartRecord): CartSummary {
         portionId: line.portion.id,
         portionLabel: line.portion.label,
         maxQuantity: MAX_DISH_QUANTITY,
+        productType: null,
       });
       continue;
     }
@@ -93,6 +97,7 @@ export function toCartSummary(cart: CartRecord): CartSummary {
         portionId: null,
         portionLabel: null,
         maxQuantity: Math.max(0, line.product.stockQuantity),
+        productType: line.product.productType,
       });
     }
   }
@@ -102,8 +107,13 @@ export function toCartSummary(cart: CartRecord): CartSummary {
     items,
     itemCount: items.reduce((total, item) => total + item.quantity, 0),
     subtotalKobo: items.reduce((total, item) => total + item.lineTotalKobo, 0),
-    hasCooked: items.some((item) => item.kind === "dish"),
-    hasPantry: items.some((item) => item.kind === "product"),
+    // R11: WET products are treated as cooked for routing and COD eligibility.
+    hasCooked: items.some(
+      (item) => item.kind === "dish" || item.productType === "WET",
+    ),
+    hasPantry: items.some(
+      (item) => item.kind === "product" && item.productType === "DRY",
+    ),
   };
 }
 
@@ -240,7 +250,7 @@ export async function addProductToCart(
   }
 
   const product = await store.findPublishedProductForCart(input.productId);
-  if (!product || product.productType !== "DRY") {
+  if (!product) {
     return { ok: false, error: "This product is not available in the Pantry." };
   }
   if (product.stockQuantity < 1) {
@@ -381,5 +391,23 @@ export async function removeCartItem(
       expiresAt,
       items: cart.items.filter((item) => item.id !== line.id),
     }),
+  };
+}
+
+export async function clearCart(
+  input: { userId: string },
+  store: CartStore = defaultStore,
+  now = new Date(),
+): Promise<Result<CartSummary>> {
+  const cart = await store.findCartByUserId(input.userId);
+  if (!cart) {
+    return { ok: true, data: emptyCartSummary() };
+  }
+  await store.clearCartByUserId?.(input.userId);
+  const expiresAt = calculateCartExpiry(now);
+  await store.touchCart(cart.id, expiresAt);
+  return {
+    ok: true,
+    data: toCartSummary({ ...cart, expiresAt, items: [] }),
   };
 }

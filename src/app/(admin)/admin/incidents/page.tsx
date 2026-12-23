@@ -1,4 +1,5 @@
 import { IncidentForm } from "@/components/admin/incident-form";
+import { BackLink } from "@/components/ui/back-link";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { getFoodIncidents } from "@/features/admin/operations-service";
@@ -14,6 +15,7 @@ export default async function IncidentsPage() {
 
   return (
     <>
+      <BackLink href="/admin" label="Back to overview" />
       <header className="flex flex-col gap-small-spacing">
         <Heading as="h1" size="headline-medium">
           Food safety incidents

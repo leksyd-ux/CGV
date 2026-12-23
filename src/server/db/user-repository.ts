@@ -190,18 +190,6 @@ export async function updateUserMarketingOptIn(
   });
 }
 
-export async function acknowledgeUserPrivacy(
-  userId: string,
-  acknowledgedAt: Date,
-): Promise<UserProfileSummary> {
-  // FR-049, R38: Persist privacy acknowledgement server-side (not only a cookie).
-  return db.user.update({
-    where: { id: userId },
-    data: { privacyAcknowledgedAt: acknowledgedAt },
-    select: userProfileSelect,
-  });
-}
-
 export async function completeUserOnboarding(
   userId: string,
   completedAt: Date,

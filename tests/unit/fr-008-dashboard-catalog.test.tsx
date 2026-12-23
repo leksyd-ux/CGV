@@ -72,6 +72,7 @@ const cart: CartSummary = {
       portionId: "portion-2",
       portionLabel: "2.5 L",
       maxQuantity: 10,
+      productType: null,
     },
     {
       id: "line-2",
@@ -86,6 +87,7 @@ const cart: CartSummary = {
       portionId: null,
       portionLabel: null,
       maxQuantity: 5,
+      productType: "DRY",
     },
   ],
 };
@@ -106,7 +108,7 @@ describe("FR-008, FR-009, FR-010 kitchen dashboard", () => {
     expect(html).toContain("₦4,500.00");
     expect(html).toContain("₦11,250.00");
     expect(html).toContain("contains fish");
-    expect(html).toContain("Add 1 × 1 L · ₦4,500.00");
+    expect(html).toContain("Add to cart · ₦4,500.00");
     expect(html).toContain("Efo riro quantity");
     expect(html).toContain('aria-pressed="true"');
   });
@@ -151,8 +153,8 @@ describe("Dashboard service choices and cart", () => {
     expect(html).toContain("Pantry");
     expect(html).toContain('href="/kitchen"');
     expect(html).toContain('href="/pantry"');
-    expect(html).toContain("2 meals available");
-    expect(html).toContain("3 products available");
+    expect(html).toContain("2 meals");
+    expect(html).toContain("3 products");
     expect(html).not.toContain("Orders");
     expect(html).not.toContain("Addresses");
     expect(html).not.toContain("Account");
@@ -165,6 +167,7 @@ describe("Dashboard service choices and cart", () => {
         pending={false}
         onSetQuantity={() => undefined}
         onRemove={() => undefined}
+        onClear={() => undefined}
       />,
     );
 

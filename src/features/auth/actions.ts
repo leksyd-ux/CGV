@@ -11,6 +11,7 @@ import {
   requestPhoneOtpSchema,
   resetPasswordSchema,
   signInSchema,
+  verifyEmailOtpSchema,
   verifyPhoneOtpSchema,
 } from "@/features/auth/schemas";
 import {
@@ -93,12 +94,15 @@ function buildSupabaseGateway(): AuthProviderGateway {
             "Could not create your account. If you already registered with this email, try signing in or resetting your password.",
         };
       }
+
+      const needsEmailConfirmation = !data.user.email_confirmed_at;
+
       return {
         ok: true,
         data: {
           supabaseUid: data.user.id,
           email: data.user.email ?? email,
-          needsEmailConfirmation: !data.session,
+          needsEmailConfirmation,
         },
       };
     },
@@ -122,7 +126,7 @@ function buildSupabaseGateway(): AuthProviderGateway {
           return {
             ok: false,
             error:
-              "Please confirm your email address before signing in. Check your inbox for the one-time link.",
+              "Email not confirmed. Enter the verification code sent to your email below.",
           };
         }
         return { ok: false, error: "Invalid email or password." };
@@ -258,6 +262,71 @@ export async function signUpWithEmailAction(
     ok: true,
     data: { needsEmailConfirmation: res.data.needsEmailConfirmation },
   };
+}
+
+export async function verifyEmailCodeAction(
+  raw: unknown,
+): Promise<Result<{ verified: true; redirectTo?: string }>> {
+  const parsed = verifyEmailOtpSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Enter a valid code." };
+  }
+
+  const user = await getCurrentUserSession();
+  const email = user?.email ?? parsed.data.email;
+  if (!email) {
+    return { ok: false, error: "Enter your email address to verify the code." };
+  }
+  if (user?.emailVerifiedAt) {
+    return { ok: true, data: { verified: true } };
+  }
+
+  const clientRes = await createSupabaseServerClient();
+  if (!clientRes.ok) return clientRes;
+
+  const { data, error } = await clientRes.data.auth.verifyOtp({
+    email,
+    token: parsed.data.code,
+    type: "signup",
+  });
+  if (error || !data.user) {
+    logger.warn("auth.email_code_verify.failed", {
+      reason: error?.message ?? "invalid_code",
+    });
+    return { ok: false, error: "Invalid or expired code. Check the code and try again." };
+  }
+
+  await writeAuditBestEffort({
+    actorType: "USER",
+    actorId: data.user.id,
+    action: "AUTH_EMAIL_VERIFIED",
+    targetType: "User",
+    targetId: data.user.id,
+    after: { channel: "EMAIL_CODE" },
+  });
+
+  const verifiedUser = await getCurrentUserSession();
+  const redirectTo =
+    verifiedUser && !verifiedUser.onboardingCompletedAt && !verifiedUser.name
+      ? "/onboarding"
+      : "/dashboard";
+
+  return { ok: true, data: { verified: true, redirectTo } };
+}
+
+export async function resendEmailVerificationCodeAction(
+  raw?: unknown,
+): Promise<Result<{ sent: true }>> {
+  const user = await getCurrentUserSession();
+  if (user?.emailVerifiedAt) {
+    return { ok: true, data: { sent: true } };
+  }
+  const parsed = forgotPasswordSchema.safeParse(raw ?? {});
+  const email = user?.email ?? (parsed.success ? parsed.data.email : null);
+  if (!email) {
+    return { ok: false, error: "Enter your email address to resend the code." };
+  }
+  return resendEmailVerificationAction({ email });
 }
 
 async function performEmailSignIn(

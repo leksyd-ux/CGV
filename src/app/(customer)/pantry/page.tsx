@@ -3,7 +3,6 @@ import { StorefrontPageHeader } from "@/components/dashboard/storefront-page-hea
 import { StorefrontShell } from "@/components/dashboard/storefront-shell";
 import { getCartSummary } from "@/features/cart/service";
 import { getPantryCatalog } from "@/features/catalog/service";
-import { formatDeliveryDate, getNextDeliveryDate } from "@/lib/lagos-delivery";
 import { requireCustomerSession } from "@/server/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -16,19 +15,24 @@ export default async function PantryPage() {
     getCartSummary(user.id),
   ]);
 
-  const nextDeliveryLabel = formatDeliveryDate(getNextDeliveryDate().date);
-
   return (
-    <StorefrontShell profile={user} activeSection="pantry" initialCart={cart}>
+    <StorefrontShell
+      profile={user}
+      activeSection="pantry"
+      initialCart={cart}
+      showCart={false}
+    >
       <StorefrontPageHeader
         eyebrow="Pantry"
         title="Dry pantry staples, clearly labelled."
         description="Foreign and trusted local packaged goods, verified before publishing. Add what you need to the same cart as your Kitchen order."
+        backHref="/dashboard"
+        backLabel="Back to dashboard"
         facts={[
           `${products.length} ${products.length === 1 ? "product" : "products"} available`,
           "DRY packaged goods",
           "One shared cart",
-          `Next delivery · ${nextDeliveryLabel}`,
+          "Delivered across Lagos",
         ]}
       />
 

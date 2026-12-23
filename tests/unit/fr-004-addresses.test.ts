@@ -20,6 +20,7 @@ function addressView(id: string): UserAddressView {
   return {
     id,
     ...addressInput,
+    phone: addressInput.phone ?? "",
     landmark: null,
     isDefault: false,
     createdAt: new Date("2026-12-12T10:00:00.000Z"),

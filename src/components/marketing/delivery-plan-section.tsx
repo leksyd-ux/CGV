@@ -1,27 +1,29 @@
 import Link from "next/link";
-import { CalendarIcon, ClockIcon, PantryIcon } from "@/components/ui/icons";
+import { CheckIcon, PantryIcon, PinIcon } from "@/components/ui/icons";
 import { Reveal } from "@/components/reactbits/reveal";
-import { formatDeliveryDate, getNextDeliveryDate } from "@/lib/lagos-delivery";
 
-const SCHEDULE_ROWS = [
+const DELIVERY_POINTS = [
   {
-    order: "Monday–Wednesday, before 12:00",
-    delivery: "Thursday",
+    title: "Choose your delivery address",
+    detail:
+      "Pick your zone and Local Government Area at checkout. Your address is saved for next time.",
+    icon: <PinIcon className="h-5 w-5" />,
   },
   {
-    order: "Wednesday after 12:00–Friday, before 12:00",
-    delivery: "Saturday",
+    title: "One clear delivery fee",
+    detail:
+      "Your delivery fee comes from your zone and is shown before you pay.",
+    icon: <CheckIcon className="h-5 w-5" />,
   },
   {
-    order: "Friday after 12:00–Sunday",
-    delivery: "Monday",
+    title: "One shared checkout",
+    detail:
+      "Kitchen bowls and Pantry staples in one cart. Pay online, or choose cash on delivery for eligible Kitchen-only orders.",
+    icon: <PantryIcon className="h-5 w-5" />,
   },
 ] as const;
 
 export function DeliveryPlanSection() {
-  const nextDelivery = getNextDeliveryDate();
-  const nextDeliveryLabel = formatDeliveryDate(nextDelivery.date);
-
   return (
     <section
       id="delivery"
@@ -32,99 +34,47 @@ export function DeliveryPlanSection() {
         <Reveal>
           <div className="max-w-2xl">
             <p className="font-body text-label-small uppercase text-secondary">
-              Delivery, without surprises
+              Delivery, kept simple
             </p>
             <h2
               id="delivery-heading"
               className="mt-small-spacing text-balance font-display text-headline-large text-on-background sm:text-display-small"
             >
-              Scheduled days. A window you choose.
+              Delivered to your address. One fee, shown up front.
             </h2>
             <p className="mt-base-spacing font-body text-body-large text-text-muted">
-              K&amp;P delivers on set days across Lagos. Pick an open two-hour
-              window at checkout and see the total before you pay.
+              Choose your address, see the fee for your zone, and place your
+              order.
             </p>
           </div>
         </Reveal>
 
         <div className="mt-very-large-spacing grid gap-base-spacing lg:grid-cols-3">
-          <Reveal delay={0} y={24} className="h-full">
-            <article className="flex h-full flex-col gap-base-spacing rounded-large border border-outline-variant bg-primary-container/60 p-large-spacing">
-              <span
-                aria-hidden="true"
-                className="flex h-11 w-11 items-center justify-center rounded-medium bg-primary text-on-primary"
-              >
-                <CalendarIcon className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="font-body text-label-small uppercase text-on-primary-container">
-                  Next delivery day
-                </p>
-                <p className="mt-small-spacing font-display text-headline-medium text-on-surface">
-                  {nextDeliveryLabel}
-                </p>
-              </div>
-              <p className="mt-auto font-body text-body-medium text-on-primary-container">
-                Choose a two-hour delivery window that still has capacity when
-                you check out.
-              </p>
-            </article>
-          </Reveal>
-
-          <Reveal delay={1} y={24} className="h-full">
-            <article className="flex h-full flex-col gap-base-spacing rounded-large border border-outline-variant bg-background p-large-spacing">
-              <span
-                aria-hidden="true"
-                className="flex h-11 w-11 items-center justify-center rounded-medium bg-surface-variant text-on-surface"
-              >
-                <ClockIcon className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="font-body text-label-small uppercase text-text-muted">
-                  Order cutoffs · Lagos time
-                </p>
-                <ul className="mt-small-spacing flex flex-col divide-y divide-outline-variant">
-                  {SCHEDULE_ROWS.map((row) => (
-                    <li
-                      key={row.order}
-                      className="flex flex-col gap-extra-small-spacing py-small-spacing first:pt-0 last:pb-0"
-                    >
-                      <span className="font-body text-body-small text-text-muted">
-                        {row.order}
-                      </span>
-                      <span className="font-body text-title-small text-on-surface">
-                        → {row.delivery}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </article>
-          </Reveal>
-
-          <Reveal delay={2} y={24} className="h-full">
-            <article className="flex h-full flex-col gap-base-spacing rounded-large border border-outline-variant bg-background p-large-spacing">
-              <span
-                aria-hidden="true"
-                className="flex h-11 w-11 items-center justify-center rounded-medium bg-secondary-container text-on-secondary-container"
-              >
-                <PantryIcon className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="font-body text-label-small uppercase text-text-muted">
-                  One shared cart
-                </p>
-                <p className="mt-small-spacing font-display text-headline-small text-on-surface">
-                  Kitchen and Pantry in one checkout.
-                </p>
-              </div>
-              <p className="mt-auto font-body text-body-medium text-text-muted">
-                Your delivery fee comes from your Lagos delivery zone. Online
-                payment or cash on delivery is available for eligible
-                Kitchen-only orders.
-              </p>
-            </article>
-          </Reveal>
+          {DELIVERY_POINTS.map((point, index) => (
+            <Reveal
+              key={point.title}
+              delay={index as 0 | 1 | 2}
+              y={24}
+              className="h-full"
+            >
+              <article className="flex h-full flex-col gap-base-spacing rounded-large border border-outline-variant bg-background p-large-spacing">
+                <span
+                  aria-hidden="true"
+                  className="flex h-11 w-11 items-center justify-center rounded-medium bg-primary-container text-on-primary-container"
+                >
+                  {point.icon}
+                </span>
+                <div>
+                  <h3 className="font-body text-title-medium text-on-surface">
+                    {point.title}
+                  </h3>
+                  <p className="mt-small-spacing font-body text-body-medium text-text-muted">
+                    {point.detail}
+                  </p>
+                </div>
+              </article>
+            </Reveal>
+          ))}
         </div>
 
         <Reveal delay={2} y={10}>

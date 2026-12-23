@@ -34,7 +34,7 @@ export function OnboardingNameStep({
       noValidate
     >
       <StepHeading
-        eyebrow="Step 3 of 4"
+        eyebrow="Step 2 of 3"
         title="Your name"
         description="Optional. Helps riders and support address you accurately."
       />

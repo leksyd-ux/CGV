@@ -34,6 +34,7 @@ function dishLine(overrides: Partial<CartItemSummary> = {}): CartItemSummary {
     portionId: "portion-2",
     portionLabel: "2 kg",
     maxQuantity: 10,
+    productType: null,
     ...overrides,
   };
 }
@@ -52,6 +53,7 @@ function productLine(): CartItemSummary {
     portionId: null,
     portionLabel: null,
     maxQuantity: 5,
+    productType: "DRY",
   };
 }
 
@@ -82,20 +84,18 @@ describe("FR-026, FR-027, R2 server pricing preview", () => {
     expect(preview.pantrySubtotalKobo).toBe(750_000);
     expect(preview.deliveryFeeKobo).toBe(150_000);
     expect(preview.totalKobo).toBe(2_610_000);
-    expect(preview.codEligible).toBe(false);
-    expect(preview.cookedMinimumMet).toBe(true);
-    expect(preview.pantryMinimumMet).toBe(false);
+    expect(preview.minimumMet).toBe(true);
   });
 
-  it("R7 makes delivery free above the combined threshold", () => {
+  it("always adds the zone delivery fee", () => {
     const preview = buildCheckoutPreview(
       cartOf([dishLine({ quantity: 3, lineTotalKobo: 2_565_000 })]),
       address,
     );
 
-    expect(preview.deliveryFeeKobo).toBe(0);
-    expect(preview.freeDelivery).toBe(true);
-    expect(preview.totalKobo).toBe(2_565_000);
+    expect(preview.deliveryFeeKobo).toBe(150_000);
+    expect(preview.freeDelivery).toBe(false);
+    expect(preview.totalKobo).toBe(2_715_000);
   });
 
   it("FR-012 blocks a cooked subtotal below one 1 kg bowl", () => {
@@ -104,26 +104,16 @@ describe("FR-026, FR-027, R2 server pricing preview", () => {
       address,
     );
 
-    expect(preview.cookedMinimumMet).toBe(false);
+    expect(preview.minimumMet).toBe(false);
   });
 
-  it("FR-025 allows COD only for an all-cooked order under the cap", () => {
+  it("returns total with delivery fee for cooked orders", () => {
     const preview = buildCheckoutPreview(
       cartOf([dishLine({ quantity: 1, lineTotalKobo: 900_000 })]),
       address,
     );
 
-    expect(preview.codEligible).toBe(true);
     expect(preview.totalKobo).toBe(1_050_000);
-  });
-
-  it("FR-025 blocks COD above 5,000,000 kobo", () => {
-    const preview = buildCheckoutPreview(
-      cartOf([dishLine({ quantity: 10, lineTotalKobo: 5_100_000 })]),
-      address,
-    );
-
-    expect(preview.codEligible).toBe(false);
   });
 });
 

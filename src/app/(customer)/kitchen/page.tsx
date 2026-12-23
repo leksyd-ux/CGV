@@ -3,7 +3,6 @@ import { StorefrontPageHeader } from "@/components/dashboard/storefront-page-hea
 import { StorefrontShell } from "@/components/dashboard/storefront-shell";
 import { getCartSummary } from "@/features/cart/service";
 import { getKitchenMenu } from "@/features/catalog/service";
-import { formatDeliveryDate, getNextDeliveryDate } from "@/lib/lagos-delivery";
 import { requireCustomerSession } from "@/server/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -16,17 +15,22 @@ export default async function KitchenPage() {
     getCartSummary(user.id),
   ]);
 
-  const nextDeliveryLabel = formatDeliveryDate(getNextDeliveryDate().date);
-
   return (
-    <StorefrontShell profile={user} activeSection="kitchen" initialCart={cart}>
+    <StorefrontShell
+      profile={user}
+      activeSection="kitchen"
+      initialCart={cart}
+      showCart={false}
+    >
       <StorefrontPageHeader
         eyebrow="Kitchen"
         title="Homemade bowls, portioned by the kitchen."
         description="Choose the bowl size the kitchen has posted, check approved dietary and allergen tags, and add it to your shared cart."
+        backHref="/dashboard"
+        backLabel="Back to dashboard"
         facts={[
           `${dishes.length} ${dishes.length === 1 ? "meal" : "meals"} available`,
-          `Next delivery · ${nextDeliveryLabel}`,
+          "Delivered across Lagos",
           "One shared cart",
         ]}
       />

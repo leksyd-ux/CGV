@@ -1,11 +1,10 @@
 import { z } from "zod";
 import { nigerianPhoneSchema } from "@/features/auth/schemas";
 
-export const acknowledgePrivacySchema = z.object({
-  acknowledged: z.literal(true, {
-    message: "Please acknowledge the privacy notice to continue.",
-  }),
-});
+const optionalPhoneSchema = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  nigerianPhoneSchema.optional(),
+);
 
 export const marketingChoiceSchema = z.object({
   marketingOptIn: z.boolean(),
@@ -30,7 +29,7 @@ export const onboardingAddressSchema = z.object({
   ),
   street: z.string().trim().min(1, "Enter your street address.").max(200),
   landmark: z.string().trim().max(200).optional(),
-  phone: nigerianPhoneSchema,
+  phone: optionalPhoneSchema,
   zoneId: z.string().uuid("Select a delivery area."),
 });
 

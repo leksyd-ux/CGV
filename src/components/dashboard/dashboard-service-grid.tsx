@@ -1,16 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BowlIcon, ChevronRightIcon, PantryIcon } from "@/components/ui/icons";
+import {
+  ServicePreviewCarousel,
+  type ServicePreview,
+} from "@/components/dashboard/service-preview-carousel";
 import { Text } from "@/components/ui/text";
-import { formatKoboAsNaira } from "@/lib/money";
-
-export type ServicePreview = {
-  name: string;
-  detail: string;
-  priceKobo?: number;
-  imageUrl?: string;
-  altText?: string;
-};
 
 type ServiceCardProps = {
   label: string;
@@ -20,7 +15,7 @@ type ServiceCardProps = {
   icon: ReactNode;
   accent: "kitchen" | "pantry";
   href: string;
-  preview?: ServicePreview | null;
+  previews?: ServicePreview[];
 };
 
 const ACCENT_CLASSES = {
@@ -36,60 +31,6 @@ const ACCENT_CLASSES = {
   },
 } as const;
 
-function Preview({
-  preview,
-  label,
-  accent,
-  icon,
-}: {
-  preview?: ServicePreview | null;
-  label: string;
-  accent: "kitchen" | "pantry";
-  icon: ReactNode;
-}) {
-  if (!preview) return null;
-
-  const classes = ACCENT_CLASSES[accent];
-
-  return (
-    <div className="mt-auto flex items-center gap-base-spacing rounded-medium border border-outline-variant bg-background/70 p-base-spacing">
-      {preview.imageUrl ? (
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-medium bg-surface-variant">
-          {/* eslint-disable-next-line @next/next/no-img-element -- Admin-supplied product image URLs are remote. */}
-          <img
-            src={preview.imageUrl}
-            alt={preview.altText ?? ""}
-            className="h-full w-full object-cover"
-            loading="lazy"
-          />
-        </span>
-      ) : (
-        <span
-          aria-hidden="true"
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-medium ${classes.fallbackTile}`}
-        >
-          {icon}
-        </span>
-      )}
-
-      <span className="flex min-w-0 flex-1 flex-col gap-extra-small-spacing">
-        <span className="font-body text-label-small uppercase text-secondary">
-          {label === "Kitchen" ? "On the menu" : "From the pantry"}
-        </span>
-        <span className="break-words font-body text-title-small text-on-surface">
-          {preview.name}
-        </span>
-        <span className="font-body text-body-small text-text-muted">
-          {preview.detail}
-          {typeof preview.priceKobo === "number"
-            ? ` · ${formatKoboAsNaira(preview.priceKobo)}`
-            : ""}
-        </span>
-      </span>
-    </div>
-  );
-}
-
 function ServiceCard({
   label,
   title,
@@ -98,20 +39,17 @@ function ServiceCard({
   icon,
   accent,
   href,
-  preview,
+  previews = [],
 }: ServiceCardProps) {
   const classes = ACCENT_CLASSES[accent];
 
   return (
-    <Link
-      href={href}
-      className="group flex h-full w-full flex-col gap-base-spacing rounded-large border border-outline-variant bg-surface p-large-spacing shadow-level-1 transition-all hover:border-outline hover:shadow-level-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
-    >
+    <article className="group flex h-full w-full flex-col gap-base-spacing rounded-large border border-outline-variant bg-surface p-large-spacing shadow-level-1 transition-all hover:border-outline hover:shadow-level-2 motion-reduce:transition-none">
       <div className="flex items-start justify-between gap-base-spacing">
         <div className="flex min-w-0 items-center gap-base-spacing">
           <span
             aria-hidden="true"
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-medium ${classes.tile}`}
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-large ${classes.tile}`}
           >
             {icon}
           </span>
@@ -125,7 +63,7 @@ function ServiceCard({
           </span>
         </div>
         <span
-          className={`shrink-0 rounded-small px-small-spacing py-extra-small-spacing font-body text-label-small ${classes.badge}`}
+          className={`shrink-0 rounded-full px-medium-spacing py-extra-small-spacing font-body text-label-small ${classes.badge}`}
         >
           {availability}
         </span>
@@ -135,33 +73,33 @@ function ServiceCard({
         {description}
       </Text>
 
-      <Preview
-        preview={preview}
-        label={label}
-        accent={accent}
-        icon={icon}
-      />
+      <ServicePreviewCarousel items={previews} kind={accent} />
 
-      <span className="inline-flex items-center gap-small-spacing font-body text-label-large text-secondary transition-colors group-hover:text-on-surface">
-        Open {label}
-        <ChevronRightIcon className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-0.5" />
-      </span>
-    </Link>
+      <Link
+        href={href}
+        className="mt-auto inline-flex items-center justify-between border-t border-outline-variant pt-base-spacing font-body text-label-large text-secondary transition-colors hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        <span>Open {label}</span>
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-surface-variant text-text transition-colors group-hover:bg-primary group-hover:text-on-primary">
+          <ChevronRightIcon className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-0.5" />
+        </span>
+      </Link>
+    </article>
   );
 }
 
 type DashboardServiceGridProps = {
   dishCount: number;
   productCount: number;
-  kitchenPreview?: ServicePreview | null;
-  pantryPreview?: ServicePreview | null;
+  kitchenPreviews?: ServicePreview[];
+  pantryPreviews?: ServicePreview[];
 };
 
 export function DashboardServiceGrid({
   dishCount,
   productCount,
-  kitchenPreview = null,
-  pantryPreview = null,
+  kitchenPreviews = [],
+  pantryPreviews = [],
 }: DashboardServiceGridProps) {
   return (
     <div className="grid w-full gap-base-spacing md:grid-cols-2">
@@ -177,7 +115,7 @@ export function DashboardServiceGrid({
         icon={<BowlIcon className="h-6 w-6" />}
         accent="kitchen"
         href="/kitchen"
-        preview={kitchenPreview}
+        previews={kitchenPreviews}
       />
       <ServiceCard
         label="Pantry"
@@ -191,7 +129,7 @@ export function DashboardServiceGrid({
         icon={<PantryIcon className="h-6 w-6" />}
         accent="pantry"
         href="/pantry"
-        preview={pantryPreview}
+        previews={pantryPreviews}
       />
     </div>
   );

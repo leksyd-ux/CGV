@@ -36,9 +36,14 @@ export default async function AdminComplaintDetailPage({
       <BackLink href="/admin/complaints" label="Back to queue" />
 
       <header className="flex flex-col gap-small-spacing">
-        <Heading as="h1" size="headline-medium">
-          {complaint.referenceCode}
-        </Heading>
+        <div className="flex flex-wrap items-center gap-small-spacing">
+          <Heading as="h1" size="headline-medium">
+            {complaint.referenceCode}
+          </Heading>
+          <span className="inline-flex items-center rounded-full bg-secondary-container px-medium-spacing py-extra-small-spacing font-body text-label-small text-on-secondary-container">
+            {complaint.status.replaceAll("_", " ")}
+          </span>
+        </div>
         <Text variant="body-medium" tone="muted">
           {COMPLAINT_COPY.reasons[complaint.reason]} · Order{" "}
           {complaint.orderNumber} · Customer {complaint.customerDisplayId} ·{" "}
@@ -73,40 +78,64 @@ export default async function AdminComplaintDetailPage({
             </div>
           </Card>
 
-          {complaint.latestAssessment ? (
+          <Card>
+            <div className="flex flex-col gap-small-spacing">
+              <div className="flex items-center justify-between gap-small-spacing">
+                <Heading as="h2" size="title-large">
+                  AI summary
+                </Heading>
+                <span className="rounded-full bg-secondary-container px-medium-spacing py-extra-small-spacing font-body text-label-small text-on-secondary-container">
+                  Advisory
+                </span>
+              </div>
+              {complaint.latestAssessment ? (
+                <>
+                  <Text variant="body-medium">
+                    Band: {complaint.latestAssessment.band ?? "Unavailable"}
+                    {complaint.latestAssessment.score !== null
+                      ? ` · Score: ${complaint.latestAssessment.score}/100`
+                      : ""}
+                  </Text>
+                  {complaint.latestAssessment.rationale ? (
+                    <Text variant="body-small" tone="muted">
+                      {complaint.latestAssessment.rationale}
+                    </Text>
+                  ) : null}
+                  {complaint.latestAssessment.flags.length > 0 ? (
+                    <ul className="flex flex-wrap gap-extra-small-spacing">
+                      {complaint.latestAssessment.flags.map((flag) => (
+                        <li
+                          key={flag}
+                          className="rounded-full bg-surface-variant px-medium-spacing py-extra-small-spacing font-body text-label-small text-text-muted"
+                        >
+                          {flag}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </>
+              ) : (
+                <Text variant="body-small" tone="muted">
+                  {process.env.AI_COMPLAINTS_ENABLED === "true"
+                    ? "Pending AI advisory assessment. Scheduled jobs will populate the score, band, and rationale."
+                    : "AI advisory summary is currently off (requires AI_COMPLAINTS_ENABLED=true and Q28 approval)."}
+                </Text>
+              )}
+            </div>
+          </Card>
+
+          {complaint.status === "APPROVED" ||
+          complaint.status === "PARTIALLY_APPROVED" ||
+          complaint.status === "REJECTED" ||
+          complaint.status === "CLOSED" ? (
             <Card>
               <div className="flex flex-col gap-small-spacing">
-                <div className="flex items-center justify-between gap-small-spacing">
-                  <Heading as="h2" size="title-large">
-                    AI summary
-                  </Heading>
-                  <span className="rounded-full bg-secondary-container px-medium-spacing py-extra-small-spacing font-body text-label-small text-on-secondary-container">
-                    Advisory
-                  </span>
-                </div>
+                <Heading as="h2" size="title-large">
+                  Decision status
+                </Heading>
                 <Text variant="body-medium">
-                  Band: {complaint.latestAssessment.band ?? "Unavailable"}
-                  {complaint.latestAssessment.score !== null
-                    ? ` · Score: ${complaint.latestAssessment.score}/100`
-                    : ""}
+                  Resolved: {complaint.status.replaceAll("_", " ")}
                 </Text>
-                {complaint.latestAssessment.rationale ? (
-                  <Text variant="body-small" tone="muted">
-                    {complaint.latestAssessment.rationale}
-                  </Text>
-                ) : null}
-                {complaint.latestAssessment.flags.length > 0 ? (
-                  <ul className="flex flex-wrap gap-extra-small-spacing">
-                    {complaint.latestAssessment.flags.map((flag) => (
-                      <li
-                        key={flag}
-                        className="rounded-full bg-surface-variant px-medium-spacing py-extra-small-spacing font-body text-label-small text-text-muted"
-                      >
-                        {flag}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
               </div>
             </Card>
           ) : null}
