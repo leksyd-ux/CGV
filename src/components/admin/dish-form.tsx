@@ -21,17 +21,38 @@ type DishFormProps = {
   dish?: AdminDish;
 };
 
+const BOWL_SIZES = ["1 ltr", "2.5 ltr", "5 ltr", "10 ltr"] as const;
+
+function normalizePortionLabel(
+  label: string,
+  taken: ReadonlySet<string>,
+): string {
+  const normalized = label.trim().replace(/\s*l$/i, " ltr");
+  if (
+    (BOWL_SIZES as readonly string[]).includes(normalized) &&
+    !taken.has(normalized)
+  ) {
+    return normalized;
+  }
+  return BOWL_SIZES.find((size) => !taken.has(size)) ?? normalized;
+}
+
 function initialPortions(dish?: AdminDish): PortionDraft[] {
   const active = dish?.portions.filter((portion) => portion.isActive) ?? [];
   if (active.length === 0) {
-    return [{ key: "new-0", label: "", priceNaira: "" }];
+    return [{ key: "new-0", label: BOWL_SIZES[0], priceNaira: "" }];
   }
-  return active.map((portion) => ({
-    key: portion.id,
-    id: portion.id,
-    label: portion.label,
-    priceNaira: (portion.priceKobo / 100).toFixed(2).replace(/\.00$/, ""),
-  }));
+  const taken = new Set<string>();
+  return active.map((portion) => {
+    const label = normalizePortionLabel(portion.label, taken);
+    taken.add(label);
+    return {
+      key: portion.id,
+      id: portion.id,
+      label,
+      priceNaira: (portion.priceKobo / 100).toFixed(2).replace(/\.00$/, ""),
+    };
+  });
 }
 
 export function DishForm({ dish }: DishFormProps) {
@@ -62,14 +83,19 @@ export function DishForm({ dish }: DishFormProps) {
   }
 
   function addPortion(): void {
-    setPortions((current) => [
-      ...current,
-      {
-        key: `new-${Date.now()}-${current.length}`,
-        label: "",
-        priceNaira: "",
-      },
-    ]);
+    setPortions((current) => {
+      const taken = new Set(current.map((portion) => portion.label));
+      const label =
+        BOWL_SIZES.find((size) => !taken.has(size)) ?? BOWL_SIZES[0];
+      return [
+        ...current,
+        {
+          key: `new-${Date.now()}-${current.length}`,
+          label,
+          priceNaira: "",
+        },
+      ];
+    });
   }
 
   function removePortion(key: string): void {
@@ -203,8 +229,8 @@ export function DishForm({ dish }: DishFormProps) {
           Bowl sizes and prices
         </legend>
         <p className="font-body text-body-small text-text-muted">
-          Use the topperware size, for example 1 ltr or 2.5 ltr. The server stores
-          prices in kobo.
+          Choose up to 2 bowl sizes (1 ltr, 2.5 ltr, 5 ltr, or 10 ltr). The
+          server stores prices in kobo.
         </p>
 
         {portions.map((portion, index) => (
@@ -212,17 +238,35 @@ export function DishForm({ dish }: DishFormProps) {
             key={portion.key}
             className="grid gap-small-spacing rounded-medium bg-surface-variant p-base-spacing sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
           >
-            <TextInput
-              id={`portion-label-${portion.key}`}
-              label={`Size ${index + 1}`}
-              value={portion.label}
-              onChange={(event) =>
-                updatePortion(portion.key, "label", event.target.value)
-              }
-              placeholder="2.5 ltr"
-              maxLength={50}
-              required
-            />
+            <div className="flex flex-col gap-extra-small-spacing">
+              <label
+                htmlFor={`portion-label-${portion.key}`}
+                className="font-body text-label-large text-text"
+              >
+                {`Size ${index + 1}`}
+              </label>
+              <select
+                id={`portion-label-${portion.key}`}
+                value={portion.label}
+                onChange={(event) =>
+                  updatePortion(portion.key, "label", event.target.value)
+                }
+                required
+                className="min-h-[44px] w-full rounded-medium border border-outline bg-background px-medium-spacing py-small-spacing font-body text-body-medium text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              >
+                {BOWL_SIZES.map((size) => {
+                  const usedElsewhere = portions.some(
+                    (other) =>
+                      other.key !== portion.key && other.label === size,
+                  );
+                  return (
+                    <option key={size} value={size} disabled={usedElsewhere}>
+                      {size}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
             <TextInput
               id={`portion-price-${portion.key}`}
               label="Price (₦)"

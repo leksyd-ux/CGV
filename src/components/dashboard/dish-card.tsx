@@ -96,7 +96,7 @@ export function DishCard({
               }`}
             >
               <span className="font-body text-label-medium">
-                {portion.label}
+                {portion.label.replace(/\s*L$/i, " ltr")}
               </span>
               <span className="font-body text-price-small">
                 {formatKoboAsNaira(portion.priceKobo)}
