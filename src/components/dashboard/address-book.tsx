@@ -428,7 +428,7 @@ export function AddressBook({
                 inputMode="tel"
                 autoComplete="tel"
                 label="Delivery contact phone (optional)"
-                hint="Nigerian number starting with +234"
+                hint="Nigerian number, e.g. 08012345678"
                 value={fields.phone}
                 onChange={(event) => setField("phone", event.target.value)}
                 error={fieldErrors.phone}

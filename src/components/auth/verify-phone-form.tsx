@@ -161,7 +161,7 @@ export function VerifyPhoneForm({
                 name="phone"
                 type="tel"
                 label="Nigerian mobile number"
-                hint="Format: +234 followed by 10 digits"
+                hint="Nigerian number, e.g. 08012345678"
                 value={phone}
                 onChange={(event) => {
                   setPhone(event.target.value);

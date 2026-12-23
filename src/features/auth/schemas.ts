@@ -76,13 +76,24 @@ export const resetPasswordSchema = z
   });
 
 // FR-001, FR-002: Nigerian mobile numbers use +234 followed by 10 digits.
+// Accept local format (080..., 070...) and normalize to canonical +234 form.
 export const nigerianPhoneSchema = z
   .string()
   .trim()
-  .regex(
-    /^\+234\d{10}$/,
-    "Enter a valid Nigerian phone number starting with +234.",
-  );
+  .transform((value) => value.replace(/[\s-]/g, ""))
+  .transform((value) => {
+    if (/^0\d{10}$/.test(value)) {
+      return `+234${value.slice(1)}`;
+    }
+    if (/^234\d{10}$/.test(value)) {
+      return `+${value}`;
+    }
+    return value;
+  })
+  .refine((value) => /^\+234\d{10}$/.test(value), {
+    message:
+      "Enter a valid Nigerian phone number (for example 08012345678 or +2348012345678).",
+  });
 
 export const requestPhoneOtpSchema = z.object({
   phone: nigerianPhoneSchema,

@@ -228,7 +228,7 @@ export function OnboardingAddressStep({
         inputMode="tel"
         autoComplete="tel"
         label="Delivery contact phone (optional)"
-        hint="Nigerian number starting with +234"
+        hint="Nigerian number, e.g. 08012345678"
         value={phone}
         onChange={(event) => onPhoneChange(event.target.value)}
         error={fieldErrors.phone}

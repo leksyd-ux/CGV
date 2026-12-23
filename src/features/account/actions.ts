@@ -31,7 +31,7 @@ const phoneSchema = z.object({
     .transform((value) => (value.length > 0 ? value : null))
     .refine(
       (value) => value === null || nigerianPhoneSchema.safeParse(value).success,
-      "Enter a valid Nigerian phone number starting with +234.",
+      "Enter a valid Nigerian phone number (for example 08012345678 or +2348012345678).",
     ),
 });
 
