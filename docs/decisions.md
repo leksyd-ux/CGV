@@ -505,3 +505,13 @@ All entries below were **approved by product owner** on 2026-12-21:
 - **Q24 (complaint reviewers and hours):** `PLACEHOLDER(Q24)` — pending confirmation of named reviewers and daily review hours.
 - **Q28 (cross-border AI transfer under NDPA 2023):** Approved by product owner on 2026-12-23 for complaint-summary advisory use with DeepSeek (minimized payload per R25). `AI_COMPLAINTS_ENABLED` may be enabled only with configured `AI_MODEL`/`AI_API_KEY`/`AI_BASE_URL`; AI remains advisory (D-C9/AIP-29).
 - **Q33 (public holidays for business-day deadlines):** `PLACEHOLDER(Q33)` — pending official holiday list configuration.
+
+
+## Website Feature Audit — ASK Items (2026-12-25)
+
+1. **Site search (`FR-018`):** Should we build a search bar across Kitchen and Pantry? Recommendation: **Do not build yet** — catalogue filters already cover Phase 1 (`FR-018`), and personalized search is out of scope (`R47`).
+2. **Contact button (`FR-055`):** Should we add a general contact button? Recommendation: **Do not build** — the complaint flow (`FR-055`) is the sole support route in Phase 1.
+3. **Cookie banner (PRD 7.5):** Should we add a cookie consent banner? Recommendation: **Do not build** — only essential auth/session cookies are used; no analytics or marketing cookies exist.
+4. **FAQ sections (`CS-20`):** Should FAQ copy on the marketing page be expanded or moved? Recommendation: **Keep as-is** until any new FAQ copy is approved in the PRD.
+5. **Back to top:** Should we add a back-to-top button on long Pantry lists? Recommendation: **Defer** — not in the PRD; add only if catalogue length grows.
+6. **Print stylesheet:** Should we add a print stylesheet for order receipts? Recommendation: **Defer** — not in the PRD; customers can view receipts online.

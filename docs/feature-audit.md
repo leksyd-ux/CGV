@@ -26,3 +26,10 @@ Audit date: 2026-12-25
 | 18 | UTM tracking | OUT OF SCOPE | ABSENT | — | Confirmed absent (`R38`, PRD 7.5). |
 | 19 | Error state | REQUIRED | PRESENT | `src/components/dashboard/section-states.tsx`, `src/components/ui/input.tsx`, `src/components/complaints/complaint-form.tsx` | `role="alert"` error banners and field-level errors present (`DS-21`). |
 | 20 | Success state | REQUIRED | PRESENT | `src/components/complaints/complaint-form.tsx`, `src/components/auth/email-auth-form.tsx` | `role="status"` / `aria-live="polite"` confirmation states present. |
+
+
+## Security Audit (`agents/rules/security.md` SEC-01 to SEC-30)
+
+- **PASS (27):** `SEC-01`–`SEC-18` (env secrets, Supabase Auth, rate limits in `RateLimit`, server-side role checks in `src/server/auth/session.ts` & `roles.ts`, anti-enumeration on `/complaints/[referenceCode]`, logger redaction in `src/server/logger.ts`), `SEC-21`–`SEC-26` (Flutterwave server-side verification, webhook signature & idempotency in `src/server/payments/flutterwave/`, append-only `AuditLog`), `SEC-28`–`SEC-30` (PII minimization in `src/server/ai/complaints/input-builder.ts`, private `claim-evidence` bucket, EXIF stripping).
+- **NOT YET BUILT (3):** `SEC-19`–`SEC-20` (NDPA data-subject export automation), `SEC-27` (Phase 2 fraud-review hold `FR-051`).
+- **FAIL (0):** None.
