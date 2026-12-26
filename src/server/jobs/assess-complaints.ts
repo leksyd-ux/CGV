@@ -99,6 +99,13 @@ async function assessOneClaim(
       ? "FAILED"
       : "DONE";
 
+  await db.claimAssessment.deleteMany({
+    where: {
+      claimId: claim.id,
+      status: { in: ["PENDING", "FAILED"] },
+    },
+  });
+
   await db.claimAssessment.create({
     data: {
       claimId: claim.id,
@@ -136,7 +143,12 @@ export async function assessPendingComplaints(opts?: {
   }
 
   const claims = await db.refundClaim.findMany({
-    where: { assessments: { none: {} } },
+    where: {
+      OR: [
+        { assessments: { none: {} } },
+        { assessments: { every: { status: { in: ["PENDING", "FAILED"] } } } },
+      ],
+    },
     orderBy: { submittedAt: "asc" },
     take: opts?.limit ?? 10,
     select: {

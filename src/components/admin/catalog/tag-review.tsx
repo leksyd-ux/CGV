@@ -32,7 +32,7 @@ export function TagReview({ tags }: { tags: PendingTag[] }) {
   if (items.length === 0) {
     return (
       <Text variant="body-small" tone="muted">
-        No pending AI tag suggestions.
+        No pending K&amp;P Assistant tag suggestions.
       </Text>
     );
   }

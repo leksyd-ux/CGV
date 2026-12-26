@@ -69,7 +69,9 @@ export function loadAiComplaintsConfig(
   const enabled = env.AI_COMPLAINTS_ENABLED === "true";
   const rawProvider = env.AI_PROVIDER?.trim().toLowerCase();
   const provider: AiProviderName =
-    rawProvider === "deepseek" ? "deepseek" : "claude";
+    rawProvider === "deepseek" || rawProvider === "openai-compatible"
+      ? "deepseek"
+      : "claude";
   const modelVersion = env.AI_MODEL?.trim() ?? "";
 
   if (enabled) {

@@ -34,7 +34,7 @@ export default async function EditDishPage({
       <Card>
         <div className="flex flex-col gap-small-spacing">
           <Heading as="h2" size="title-large">
-            AI tag suggestions (advisory)
+            K&amp;P Assistant tag suggestions (advisory)
           </Heading>
           <Text variant="body-small" tone="muted">
             Only approved tags are shown to customers. Approve or reject suggestions.

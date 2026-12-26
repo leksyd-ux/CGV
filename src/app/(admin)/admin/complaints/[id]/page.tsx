@@ -82,7 +82,7 @@ export default async function AdminComplaintDetailPage({
             <div className="flex flex-col gap-small-spacing">
               <div className="flex items-center justify-between gap-small-spacing">
                 <Heading as="h2" size="title-large">
-                  AI summary
+                  K&amp;P Assistant
                 </Heading>
                 <span className="rounded-full bg-secondary-container px-medium-spacing py-extra-small-spacing font-body text-label-small text-on-secondary-container">
                   Advisory
